@@ -1,0 +1,557 @@
+---
+/* Article list renewal (issue #44).
+   Design source of truth: the approved sample
+   「zatty's Blog 記事一覧見本」. Markup, CSS values and motion are
+   transplanted nearly verbatim; only the data source (microCMS via the
+   existing microcmsBlog.js) and link targets are wired to the real
+   blog. Rendered by the list / category / search routes with an
+   initial category + page, so existing URLs keep working. This page
+   does not use the shared Layout, so other pages keep their chrome.
+   Light only, per the approved sample (no dark-mode toggle). */
+import MetaData from '../../common/MetaData.astro';
+import GoogleTagManeger from '../../common/GoogleTagManeger.astro';
+import { Image } from 'astro:assets';
+import logo from '../../../../public/images/header/header_blog_logo.svg';
+import { BASE_URL } from '../../../scripts/modules/baseURL.js';
+import { array__allArticleData } from '../../../scripts/api/microcms/microcmsBlog.js';
+import { array__allCategory } from '../../../scripts/array__allCategory.js';
+import '../../../styles/articleListPage.scss';
+
+const {
+  title = "記事一覧 | zatty's Blog",
+  description = "zatty's Blog の記事一覧。旅行記、フロントエンド、日記、趣味の記事。",
+  url = `${BASE_URL}/article/list/page=1`,
+  initialCat = 'all',
+  initialPage = 1,
+} = Astro.props;
+
+const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
+
+const slugOf = (name) =>
+  array__allCategory.find((c) => c.category === name)?.categorySlug ?? 'diary';
+
+/* Newest first; strip body content, keep only what the list renders. */
+const articles = [...array__allArticleData]
+  .sort((a, b) => new Date(b.date) - new Date(a.date))
+  .map((a) => ({
+    id: a.id,
+    title: a.title,
+    desc: a.description ?? '',
+    date: a.date.replaceAll('-', '.'),
+    cat: slugOf(a.category),
+    thumb: a.thumbnail?.url ?? '',
+  }));
+---
+
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <MetaData url={url} title={title} description={description} />
+    <GoogleTagManeger id={GOOGLE_TAG_MANAGER} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-head">
+      <a class="logo" href={`${BASE_URL}/`} aria-label="zatty's Blog トップへ">
+        <Image src={logo} alt="zatty's Blog" width={728} height={264} />
+      </a>
+      <div class="head-nav">
+        <a href={`${BASE_URL}/`}>TOP</a>
+        <a href={`${BASE_URL}/article/list/page=1`} aria-current="page"
+          >ARTICLES</a
+        >
+      </div>
+    </header>
+
+    <main id="top">
+      <div class="wrap page-head">
+        <nav class="crumb" aria-label="パンくず">
+          <a href={`${BASE_URL}/`}>ホーム</a>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="here">記事一覧</span>
+        </nav>
+        <div class="head-band">
+          <h1>ARTICLES<small>記事一覧</small></h1>
+        </div>
+      </div>
+
+      <div class="wrap layout">
+        <aside class="side" aria-label="記事の絞り込み">
+          <div class="search-box">
+            <label for="searchInput">キーワード検索</label>
+            <div class="search-field" id="searchField">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+                ><circle cx="11" cy="11" r="7"></circle><line
+                  x1="16.5"
+                  y1="16.5"
+                  x2="21"
+                  y2="21"></line></svg
+              >
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="タイトル・概要文で検索"
+                autocomplete="off"
+              />
+              <button
+                class="clear-btn"
+                id="clearBtn"
+                type="button"
+                aria-label="検索をクリア">×</button
+              >
+            </div>
+          </div>
+          <div
+            class="cat-list"
+            id="catList"
+            role="group"
+            aria-label="カテゴリーで絞り込む"
+          >
+          </div>
+          <p class="side-note">
+            カテゴリーとキーワードで<br />記事を絞り込めます。
+          </p>
+        </aside>
+
+        <section class="article-list" id="articleList" aria-label="記事一覧">
+          <div class="result-bar" id="resultBar" hidden>
+            <p class="result-cond" id="resultCond" aria-live="polite"></p>
+          </div>
+          <div class="grid" id="grid"></div>
+          <nav
+            class="pagination"
+            id="pagination"
+            aria-label="記事一覧のページ送り"
+            hidden
+          >
+          </nav>
+        </section>
+      </div>
+
+      <div class="wrap">
+        <footer class="site-foot">
+          <p class="fname">zatty's Blog<span>旅と日常とコードと</span></p>
+          <nav aria-label="フッター">
+            <a href={`${BASE_URL}/`}>TOP</a>
+            <a href={`${BASE_URL}/article/list/page=1`}>ARTICLES</a>
+          </nav>
+        </footer>
+      </div>
+    </main>
+
+    <button
+      class="menu-btn"
+      id="menuBtn"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu"
+      aria-label="メニューを開く"
+    >
+      <span class="bars" aria-hidden="true">
+        <svg viewBox="0 0 30 22" focusable="false">
+          <g class="burger">
+            <line x1="2" y1="4" x2="28" y2="4"></line>
+            <line x1="2" y1="11" x2="28" y2="11"></line>
+            <line x1="2" y1="18" x2="28" y2="18"></line>
+          </g>
+          <g class="cross">
+            <line x1="6" y1="3" x2="24" y2="19"></line>
+            <line x1="24" y1="3" x2="6" y2="19"></line>
+          </g>
+        </svg>
+      </span>
+      <small>MENU</small>
+    </button>
+
+    <div class="menu" id="menu" aria-hidden="true">
+      <div class="menu-inner">
+        <nav aria-label="メニュー">
+          <a href={`${BASE_URL}/`}>TOP<small>トップ</small></a>
+          <a href={`${BASE_URL}/article/list/page=1`} data-close
+            >ARTICLES<small>記事一覧</small></a
+          >
+          <a href={`${BASE_URL}/#about`}>ABOUT<small>このブログについて</small></a>
+        </nav>
+        <div class="menu-tools">
+          <div>
+            <h3>カテゴリー</h3>
+            <div class="chips" id="menuChips"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      is:inline
+      define:vars={{ ARTICLES: articles, BASE_URL, initialCat, initialPage }}
+    >
+      var CATS = {
+        all: 'すべて',
+        travel: '旅行',
+        frontend: 'フロントエンド',
+        diary: '日記',
+        hobby: '趣味',
+      };
+      var CAT_EN = {
+        travel: 'TRIP',
+        frontend: 'FRONTEND',
+        diary: 'DIARY',
+        hobby: 'HOBBY',
+      };
+      var MONTHS = [
+        'JAN',
+        'FEB',
+        'MAR',
+        'APR',
+        'MAY',
+        'JUN',
+        'JUL',
+        'AUG',
+        'SEP',
+        'OCT',
+        'NOV',
+        'DEC',
+      ];
+      var PAGE = 10;
+      var state = { cat: initialCat, q: '', page: initialPage };
+      /* Search route compatibility: ?keyword= / ?category= (slug or ja) */
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var kw = params.get('keyword');
+        if (kw) {
+          state.q = kw;
+          state.page = 1;
+        }
+        var catParam = params.get('category');
+        if (catParam) {
+          Object.keys(CATS).forEach(function (c) {
+            if (c === catParam || CATS[c] === catParam) {
+              state.cat = c;
+              state.page = 1;
+            }
+          });
+        }
+      } catch (e) {}
+      var reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      ARTICLES.sort(function (a, b) {
+        return b.date.localeCompare(a.date);
+      });
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+          }[c];
+        });
+      }
+      function catCount(c) {
+        return c === 'all'
+          ? ARTICLES.length
+          : ARTICLES.filter(function (a) {
+              return a.cat === c;
+            }).length;
+      }
+      function filtered() {
+        var q = state.q.trim().toLowerCase();
+        return ARTICLES.filter(function (a) {
+          if (state.cat !== 'all' && a.cat !== state.cat) return false;
+          if (!q) return true;
+          return (
+            (a.title + ' ' + a.desc + ' ' + CATS[a.cat])
+              .toLowerCase()
+              .indexOf(q) !== -1
+          );
+        });
+      }
+
+      var grid = document.getElementById('grid');
+      var observer = null;
+      if ('IntersectionObserver' in window && !reduced) {
+        observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                observer.unobserve(e.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.08 }
+        );
+      }
+      function cardHTML(a, idx) {
+        var parts = a.date.split('.');
+        var mon = MONTHS[parseInt(parts[1], 10) - 1] || '';
+        var num = '#' + (idx + 1 < 10 ? '0' : '') + (idx + 1);
+        return (
+          '<a class="card" data-cat="' +
+          a.cat +
+          '" href="' +
+          BASE_URL +
+          '/article/view/' +
+          esc(a.id) +
+          '" aria-label="' +
+          esc(a.title) +
+          '">' +
+          '<time class="date-rail" datetime="' +
+          parts.join('-') +
+          '" aria-label="' +
+          parts[0] +
+          '年' +
+          parseInt(parts[1], 10) +
+          '月' +
+          parseInt(parts[2], 10) +
+          '日"><span class="mon" aria-hidden="true">' +
+          mon +
+          '</span><span class="dline" aria-hidden="true"></span><span class="day" aria-hidden="true">' +
+          parts[2] +
+          '</span><span class="year" aria-hidden="true">' +
+          parts[0] +
+          '</span></time>' +
+          '<div class="card-main"><div class="thumb"><div class="band"><span>' +
+          CAT_EN[a.cat] +
+          '</span><span class="leader" aria-hidden="true"></span><span class="num">' +
+          num +
+          ' / ' +
+          ARTICLES.length +
+          '</span></div>' +
+          '<div class="thumb-img"><img src="' +
+          esc(a.thumb) +
+          '" alt="' +
+          esc(a.title) +
+          'のサムネイル" loading="' +
+          (idx < 4 ? 'eager' : 'lazy') +
+          '" width="900" height="563"></div></div>' +
+          '<div class="card-body"><div class="tag-row"><span class="tag"><span class="cdot" aria-hidden="true"></span>' +
+          CATS[a.cat] +
+          '</span></div>' +
+          '<h3>' +
+          esc(a.title) +
+          '</h3><p class="desc">' +
+          esc(a.desc) +
+          '</p>' +
+          '<p class="read-row"><span class="arrow" aria-hidden="true">→</span>READ MORE</p></div></div></a>'
+        );
+      }
+      function renderPagination(totalPages) {
+        var nav = document.getElementById('pagination');
+        nav.hidden = totalPages <= 1;
+        if (totalPages <= 1) {
+          nav.innerHTML = '';
+          return;
+        }
+        var html =
+          '<button class="page-btn" type="button" data-page="' +
+          (state.page - 1) +
+          '" aria-label="前のページ"' +
+          (state.page === 1 ? ' disabled' : '') +
+          '>‹ 前へ</button>';
+        for (var p = 1; p <= totalPages; p++) {
+          html +=
+            '<button class="page-btn page-num" type="button" data-page="' +
+            p +
+            '" aria-label="' +
+            p +
+            'ページ目"' +
+            (p === state.page ? ' aria-current="page"' : '') +
+            '>' +
+            p +
+            '</button>';
+        }
+        html +=
+          '<button class="page-btn" type="button" data-page="' +
+          (state.page + 1) +
+          '" aria-label="次のページ"' +
+          (state.page === totalPages ? ' disabled' : '') +
+          '>次へ ›</button>';
+        nav.innerHTML = html;
+      }
+      function render() {
+        var list = filtered();
+        var totalPages = Math.max(1, Math.ceil(list.length / PAGE));
+        if (state.page > totalPages) state.page = totalPages;
+        if (state.page < 1) state.page = 1;
+        var start = (state.page - 1) * PAGE;
+        var visible = list.slice(start, start + PAGE);
+        if (list.length === 0) {
+          grid.innerHTML =
+            '<div class="empty"><p>該当する記事がありません</p><small>カテゴリーやキーワードを変えて、もう一度探してみてください。</small><button type="button" id="resetBtn">条件をリセット</button></div>';
+          document
+            .getElementById('resetBtn')
+            .addEventListener('click', function () {
+              setCat('all');
+              setQuery('');
+            });
+        } else {
+          grid.innerHTML = visible
+            .map(function (a) {
+              return cardHTML(a, ARTICLES.indexOf(a));
+            })
+            .join('');
+          var cards = grid.querySelectorAll('.card');
+          cards.forEach(function (card, i) {
+            if (observer) {
+              card.style.transitionDelay = (i % 2) * 90 + 'ms';
+              observer.observe(card);
+            } else {
+              card.classList.add('in');
+            }
+          });
+        }
+        var cond = [];
+        if (state.cat !== 'all') cond.push(CATS[state.cat]);
+        if (state.q.trim()) cond.push('「' + state.q.trim() + '」');
+        document.getElementById('resultBar').hidden = cond.length === 0;
+        document.getElementById('resultCond').textContent = cond.length
+          ? cond.join(' × ') + ' の記事'
+          : '';
+        renderPagination(totalPages);
+        syncChips();
+      }
+      function syncChips() {
+        document.querySelectorAll('[data-cat-chip]').forEach(function (btn) {
+          btn.setAttribute(
+            'aria-pressed',
+            btn.getAttribute('data-cat-chip') === state.cat ? 'true' : 'false'
+          );
+        });
+      }
+      function setCat(c) {
+        state.cat = c;
+        state.page = 1;
+        render();
+      }
+      function setQuery(q) {
+        state.q = q;
+        state.page = 1;
+        var input = document.getElementById('searchInput');
+        if (input.value !== q) input.value = q;
+        document
+          .getElementById('searchField')
+          .classList.toggle('has-q', q.length > 0);
+        render();
+      }
+
+      var catList = document.getElementById('catList');
+      var menuChips = document.getElementById('menuChips');
+      Object.keys(CATS).forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cat-chip';
+        b.setAttribute('data-cat', c);
+        b.setAttribute('data-cat-chip', c);
+        b.setAttribute('aria-pressed', c === state.cat ? 'true' : 'false');
+        b.innerHTML =
+          '<span class="cdot" aria-hidden="true"></span>' +
+          CATS[c] +
+          '<span class="cnt">' +
+          catCount(c) +
+          '</span>';
+        b.addEventListener('click', function () {
+          setCat(c);
+        });
+        catList.appendChild(b);
+        var m = document.createElement('button');
+        m.type = 'button';
+        m.className = 'chip';
+        m.setAttribute('data-cat-chip', c);
+        m.setAttribute('aria-pressed', c === state.cat ? 'true' : 'false');
+        m.textContent = CATS[c] + ' ' + catCount(c);
+        m.addEventListener('click', function () {
+          setCat(c);
+          closeMenu();
+          document.getElementById('top').scrollIntoView({
+            behavior: reduced ? 'auto' : 'smooth',
+          });
+        });
+        menuChips.appendChild(m);
+      });
+
+      document
+        .getElementById('searchInput')
+        .addEventListener('input', function (e) {
+          setQuery(e.target.value);
+        });
+      document
+        .getElementById('clearBtn')
+        .addEventListener('click', function () {
+          setQuery('');
+          document.getElementById('searchInput').focus();
+        });
+      document
+        .getElementById('pagination')
+        .addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-page]');
+          if (!btn || btn.disabled) return;
+          var target = parseInt(btn.getAttribute('data-page'), 10);
+          if (!target || target === state.page) return;
+          state.page = target;
+          render();
+          var listEl = document.getElementById('articleList');
+          var prevScrollBehavior = document.documentElement.style.scrollBehavior;
+          document.documentElement.style.scrollBehavior = 'auto';
+          listEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+          document.documentElement.style.scrollBehavior = prevScrollBehavior;
+        });
+
+      /* menu: single source of truth, clean x icon */
+      var menuBtn = document.getElementById('menuBtn'),
+        menu = document.getElementById('menu');
+      var menuOpen = false,
+        menuLock = false;
+      function setMenu(open) {
+        menuOpen = !!open;
+        document.body.classList.toggle('menu-open', menuOpen);
+        menuBtn.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+        menuBtn.setAttribute(
+          'aria-label',
+          menuOpen ? 'メニューを閉じる' : 'メニューを開く'
+        );
+        menu.setAttribute('aria-hidden', menuOpen ? 'false' : 'true');
+      }
+      function closeMenu() {
+        setMenu(false);
+      }
+      menuBtn.addEventListener('click', function () {
+        if (menuLock) return;
+        menuLock = true;
+        setTimeout(function () {
+          menuLock = false;
+        }, 280);
+        setMenu(!menuOpen);
+      });
+      menu.querySelectorAll('[data-close]').forEach(function (a) {
+        a.addEventListener('click', closeMenu);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menuOpen) closeMenu();
+      });
+
+      if (state.q) {
+        var input = document.getElementById('searchInput');
+        input.value = state.q;
+        document.getElementById('searchField').classList.add('has-q');
+      }
+      render();
+    </script>
+  </body>
+</html>
