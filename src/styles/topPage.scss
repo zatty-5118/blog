@@ -100,7 +100,9 @@ body.menu-open .menu{clip-path:circle(150% at calc(100% - 68px) calc(100% - 68px
 .hero-meta div b{font-family:"Archivo",sans-serif;font-size:40px;font-weight:900;display:block;line-height:1;color:var(--ink)}
 .hero-meta div span{font-size:12px;font-weight:700;letter-spacing:.26em;color:var(--ink-soft)}
 @keyframes fadein{to{opacity:1}}
-.hero-path{position:absolute;left:0;right:0;bottom:0;width:100%;height:19vh;pointer-events:none}
+/* shifted down 24px (18px on mobile) so the wave clears the
+   hero-meta counts text above it instead of crossing it */
+.hero-path{position:absolute;left:0;right:0;bottom:0;width:100%;height:19vh;pointer-events:none;transform:translateY(24px)}
 .hero-path path{stroke:var(--sage);fill:none;stroke-width:2;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.2s var(--ease) .5s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 
@@ -240,6 +242,7 @@ footer .foot-nav a:hover{color:var(--ink)}
   .menu nav a{font-size:clamp(25px,7.2vw,34px)}
   .menu nav a small{font-size:12px}
   .hero{padding:110px 20px 80px}
+  .hero-path{transform:translateY(18px)}
   .hero .vtext{right:14px;top:13vh;font-size:18px}
   .hero h1{font-size:clamp(60px,17vw,100px)}
   .hero-sub{font-size:15px;max-width:82%}
