@@ -1,0 +1,40 @@
+---
+/* Renewed footer (issue #44).
+   - variant "standard": article-list / article pages (.site-foot)
+   - variant "big": top page outline wordmark footer; pass the
+     period label through the `period` prop.
+   Styles: styles/renewedChrome.scss (standard) and the top page
+   stylesheet (big). */
+import { BASE_URL } from '../../scripts/modules/baseURL.js';
+
+const { variant = 'standard', period = null } = Astro.props;
+---
+
+{
+    variant === 'big' ? (
+        <footer>
+            <div class="foot-word">zatty's Blog</div>
+            <nav class="foot-nav" aria-label="フッターナビゲーション">
+                <a href="#top">TOP トップ</a>
+                <a href={`${BASE_URL}/article/list/page=1`}>
+                    ARTICLE LIST 記事リスト
+                </a>
+                <a href="#about">ABOUT このブログについて</a>
+            </nav>
+            <div class="foot-row">
+                <span>TRIP / CODE / DAYS — {period}</span>
+                <a href={`${BASE_URL}/`}>zatty-5118.github.io/blog</a>
+            </div>
+        </footer>
+    ) : (
+        <footer class="site-foot">
+            <p class="fname">
+                zatty's Blog<span>旅と日常とコードと</span>
+            </p>
+            <nav aria-label="フッター">
+                <a href={`${BASE_URL}/`}>TOP</a>
+                <a href={`${BASE_URL}/article/list/page=1`}>ARTICLES</a>
+            </nav>
+        </footer>
+    )
+}

@@ -1,0 +1,71 @@
+---
+/* Top page ABOUT section (issue #44). */
+import { BASE_URL } from '../../../scripts/modules/baseURL.js';
+import { pad } from '../../../scripts/modules/articleDate.js';
+const { total, counts, from } = Astro.props;
+---
+
+<section class="about" id="about">
+  <h2>ABOUT<small>このブログについて</small></h2>
+  <p class="catch-bubble">書くことで、次の一歩が見えてくる。</p>
+  <div class="about-grid">
+    <div class="about-profile">
+      <img
+        src="https://raw.githubusercontent.com/zatty-5118/portfolio/refs/heads/main/public/images/aboutMe/icon/profile_icon.webp"
+        alt="zattyのプロフィールアイコン"
+        width="112"
+        height="112"
+        loading="lazy"
+        decoding="async"
+      />
+      <p>
+        <b>zatty</b>（東京都出身）。旅行会社で商品企画や営業を経験した後、フロントエンドエンジニアの部署へ。デザインカンプの作成からコーディング、テスト、公開まで一貫して担当し、転職後もWebページ制作に携わっています。JavaScriptやフレームワークを使ったページ作成が得意で、フロントエンドだけでなくデザインにも関われることが強みです。このブログでは、旅と仕事と日常を同じリストに並べて記録しています。
+      </p>
+    </div>
+    <div class="about-stats">
+      <div><b>{total}</b><span>ARTICLES 記事</span></div>
+      <div><b>{pad(counts.categories)}</b><span>CATEGORIES</span></div>
+      <div><b>{from.y}</b><span>SINCE 開始</span></div>
+      <div><b>123</b><span>PHOTOS 記事の写真</span></div>
+    </div>
+  </div>
+  <div class="about-facts">
+    <div>
+      <h3>SKILLS — スキル</h3>
+      <ul>
+        <li>HTML / CSS / Sass(SCSS) / JavaScript</li>
+        <li>React / Astro.js</li>
+        <li>GitHub / VS Code / npm / Node.js / Vite</li>
+        <li>Illustrator / Photoshop / Adobe XD</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LIKES — 好きなこと</h3>
+      <ul>
+        <li>野球観戦（横浜DeNAベイスターズ、ファン歴17年）</li>
+        <li>旅行（好きな旅先はハワイと宮古島）</li>
+        <li>テニス（小学校1年生から）</li>
+        <li>スキー / 模型制作 / ゲーム</li>
+      </ul>
+    </div>
+    <div>
+      <h3>BEACH — 好きなビーチ</h3>
+      <p>
+        カイルアビーチと、宮古島の与那覇前浜ビーチ。旅行記では写真とグルメをたっぷりと、開発記事では実践の記録を残しています。
+      </p>
+    </div>
+  </div>
+  <div class="about-links">
+    <a href={`${BASE_URL}/profile`}>プロフィール →</a>
+    <a
+      href="https://zatty-5118.github.io/portfolio/"
+      target="_blank"
+      rel="noopener">ポートフォリオ →</a
+    >
+    <a
+      href="https://zatty-5118.github.io/storybook/"
+      target="_blank"
+      rel="noopener">Storybook →</a
+    >
+  </div>
+</section>

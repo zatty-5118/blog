@@ -1,0 +1,148 @@
+---
+/* Renewed MENU button + circular overlay (issue #44), shared by the
+   top, article-list and article pages. Per-page differences are kept
+   through the `variant` prop:
+   - top:     ARTICLE LIST / ABOUT / TOP anchors, search, category
+              chips with counts, theme toggle (slot "theme")
+   - list:    TOP / ARTICLES / ABOUT, category chips filled by the
+              list script into #menuChips
+   - article: TOP / ARTICLES / ABOUT / PROFILE, search, category
+              chip links
+   Behavior: scripts/modules/siteMenu.js. Styles: renewedChrome.scss. */
+import { BASE_URL } from '../../scripts/modules/baseURL.js';
+import { array__allCategory } from '../../scripts/array__allCategory.js';
+
+const { variant, categoryCounts = null } = Astro.props;
+const isTop = variant === 'top';
+const isList = variant === 'list';
+
+/* The top page icon strokes sit 1px wider than list/article. */
+const burger = isTop
+    ? { x1: 1, x2: 29, ys: [3, 11, 19], cross: [5, 1, 25, 21] }
+    : { x1: 2, x2: 28, ys: [4, 11, 18], cross: [6, 3, 24, 19] };
+---
+
+<button
+    class="menu-btn"
+    id="menuBtn"
+    type={isTop ? undefined : 'button'}
+    aria-label="メニューを開く"
+    aria-expanded="false"
+    aria-controls={isTop ? undefined : 'menu'}
+>
+    <span class="bars" aria-hidden="true">
+        <svg viewBox="0 0 30 22" focusable="false">
+            <g class="burger">
+                {burger.ys.map((y) => (
+                    <line x1={burger.x1} y1={y} x2={burger.x2} y2={y} />
+                ))}
+            </g>
+            <g class="cross">
+                <line
+                    x1={burger.cross[0]}
+                    y1={burger.cross[1]}
+                    x2={burger.cross[2]}
+                    y2={burger.cross[3]}
+                />
+                <line
+                    x1={burger.cross[2]}
+                    y1={burger.cross[1]}
+                    x2={burger.cross[0]}
+                    y2={burger.cross[3]}
+                />
+            </g>
+        </svg>
+    </span>
+    <small>MENU</small>
+</button>
+
+<div class="menu" id="menu" aria-hidden="true">
+    <div class="menu-inner">
+        {
+            isTop ? (
+                <nav>
+                    <a href={`${BASE_URL}/article/list/page=1`}>
+                        ARTICLE LIST<small>記事リスト</small>
+                    </a>
+                    <a href="#about" data-anchor>
+                        ABOUT<small>このブログについて</small>
+                    </a>
+                    <a href="#top" data-anchor>
+                        TOP<small>トップへ</small>
+                    </a>
+                </nav>
+            ) : (
+                <nav aria-label="メニュー">
+                    <a href={`${BASE_URL}/`}>
+                        TOP<small>トップ</small>
+                    </a>
+                    <a
+                        href={`${BASE_URL}/article/list/page=1`}
+                        data-close={isList ? '' : undefined}
+                    >
+                        ARTICLES<small>記事一覧</small>
+                    </a>
+                    <a href={`${BASE_URL}/#about`}>
+                        ABOUT<small>このブログについて</small>
+                    </a>
+                    {!isList && (
+                        <a href={`${BASE_URL}/profile`}>
+                            PROFILE<small>プロフィール</small>
+                        </a>
+                    )}
+                </nav>
+            )
+        }
+        <div class="menu-tools">
+            {
+                !isList && (
+                    <div>
+                        <h3>SEARCH — 記事を探す</h3>
+                        <form
+                            class="menu-search"
+                            id="menuSearchForm"
+                            data-search-path={isTop ? '/search' : '/search/'}
+                        >
+                            <span aria-hidden="true">⌕</span>
+                            <input
+                                id="menuSearch"
+                                type="search"
+                                placeholder="キーワードで検索"
+                                aria-label="記事を検索"
+                            />
+                        </form>
+                    </div>
+                )
+            }
+            <div>
+                <h3>{isTop ? 'CATEGORY — カテゴリー' : 'カテゴリー'}</h3>
+                {
+                    isList ? (
+                        <div class="chips" id="menuChips" />
+                    ) : (
+                        <div class="chips">
+                            {array__allCategory.map((c) => (
+                                <a
+                                    class="chip"
+                                    href={`${BASE_URL}/article/category/${c.categorySlug}/page=1`}
+                                >
+                                    {c.category}
+                                    {categoryCounts
+                                        ? ` ${categoryCounts[c.category] ?? 0}`
+                                        : ''}
+                                </a>
+                            ))}
+                        </div>
+                    )
+                }
+                <slot name="theme" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { initSiteMenu } from '../../scripts/modules/siteMenu.js';
+    document.addEventListener('astro:page-load', initSiteMenu);
+    initSiteMenu();
+</script>

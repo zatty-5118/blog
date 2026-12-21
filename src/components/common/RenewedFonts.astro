@@ -1,0 +1,17 @@
+---
+/* Archivo + Zen Kaku Gothic New for the renewed pages (issue #44).
+   The article page historically loads the stylesheet without the
+   preconnect hints, so they stay opt-in. */
+const { preconnect = false } = Astro.props;
+---
+
+{preconnect && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+{
+    preconnect && (
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    )
+}
+<link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
+    rel="stylesheet"
+/>

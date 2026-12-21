@@ -1,0 +1,38 @@
+---
+/* Top page hero / KV (issue #44). */
+import { pad } from '../../../scripts/modules/articleDate.js';
+const { kicker, total, counts } = Astro.props;
+---
+
+<section class="hero" id="top">
+  <p class="vtext">旅と日常と<em>コード</em>と</p>
+  <p class="hero-kicker">{kicker}</p>
+  <h1 aria-label="Trip, Code and Days">
+    <span class="line"><span class="word">Trip</span></span>
+    <span class="line"><span class="word">Code</span></span>
+    <span class="line"
+      ><span class="word"><span class="amp">&amp;</span>Days</span></span
+    >
+  </h1>
+  <p class="hero-sub">
+    ハワイや香港への旅、フロントエンド開発の記録、そして何気ない日常。{total}本の記事を並べました。スクロールして、一覧を歩いてみてください。
+  </p>
+  <div class="hero-meta">
+    <div><b>{total}</b><span>ARTICLES 記事</span></div>
+    <div><b>{pad(counts.travel)}</b><span>TRAVEL 旅行</span></div>
+    <div><b>{pad(counts.frontend)}</b><span>FRONTEND 開発</span></div>
+    <div>
+      <b>{pad(counts.diaryHobby)}</b><span>DIARY &amp; HOBBY 日記・趣味</span>
+    </div>
+  </div>
+  <svg
+    class="hero-path"
+    viewBox="0 0 1440 220"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M-20,190 C240,150 420,205 640,140 C860,75 1040,150 1240,95 C1330,70 1400,80 1470,60"
+    ></path>
+  </svg>
+</section>
