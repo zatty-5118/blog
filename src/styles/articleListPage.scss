@@ -23,7 +23,8 @@ a{color:inherit;text-decoration:none}
 /* ---------- header ---------- */
 .site-head{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 28px;pointer-events:none}
 .site-head>*{pointer-events:auto}
-.logo{display:block;background:#8ab19e;border-radius:14px;padding:8px 14px;line-height:0;min-height:44px;box-shadow:0 6px 20px rgba(23,48,40,.18)}
+/* Theme-green logo variant (#2c5a47) directly on page background. */
+.logo{display:block;padding:8px 14px;line-height:0;min-height:44px}
 .logo img{width:124px;height:auto}
 .head-nav{display:flex;align-items:center;gap:8px;padding-top:6px}
 .head-nav a{font-family:"Archivo",sans-serif;font-weight:800;font-size:14px;letter-spacing:.14em;min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;transition:background .3s,color .3s}
@@ -177,7 +178,7 @@ body.menu-open{overflow:hidden}
 @media (max-width:720px){
   .wrap{padding-left:20px;padding-right:20px}
   .site-head{padding:14px 16px}
-  .logo{padding:7px 11px;border-radius:12px}
+  .logo{padding:7px 11px}
   .logo img{width:102px}
   .head-nav a{display:none}
   .page-head{padding-top:118px}
