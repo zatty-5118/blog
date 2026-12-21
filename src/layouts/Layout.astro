@@ -6,10 +6,14 @@ import GoogleFonts from '../components/common/GoogleFonts.astro';
 import GoogleTagManeger from '../components/common/GoogleTagManeger.astro';
 import Header from '../components/common/Header.astro';
 import Footer from '../components/common/Footer.astro';
+import { Image } from 'astro:assets';
+import logoGreen from '../../public/images/header/header_blog_logo_green.svg';
+import { BASE_URL } from '../scripts/modules/baseURL.js';
+import { array__allCategory } from '../scripts/array__allCategory.js';
 import { ViewTransitions } from 'astro:transitions';
 import '../styles/global/global.scss';
 import '../styles/vendor/reset.scss';
-const { url,title,description,hierarchies,lists,articlePage } = Astro.props;
+const { url,title,description,hierarchies,lists,articlePage,renewedChrome } = Astro.props;
 const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
 
 const classArticlePage = articlePage === true ? "articlePage" : "";
@@ -26,13 +30,147 @@ const classArticlePage = articlePage === true ? "articlePage" : "";
 		/>
 		<GoogleTagManeger id={GOOGLE_TAG_MANAGER}/>
 		<GoogleFonts />
+		{renewedChrome && (
+			<link
+				href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
+				rel="stylesheet"
+			/>
+		)}
 		<ViewTransitions />
 		<StructuredData hierarchies={hierarchies} />
 	</head>
   	<body class={classArticlePage}>
-		<Header id={GOOGLE_TAG_MANAGER}/>
+		{renewedChrome ? (
+			<header class="site-head">
+				<a class="logo" href={`${BASE_URL}/`} aria-label="zatty's Blog トップへ">
+					<Image src={logoGreen} alt="zatty's Blog" width={728} height={264} />
+				</a>
+				<div class="head-nav">
+					<a href={`${BASE_URL}/`}>TOP</a>
+					<a href={`${BASE_URL}/article/list/page=1`}>ARTICLES</a>
+				</div>
+			</header>
+		) : (
+			<Header id={GOOGLE_TAG_MANAGER}/>
+		)}
         <Breadcrumb lists={lists}/>
         <slot />
-		<Footer />
+		{renewedChrome ? (
+			<>
+				<div class="foot-wrap">
+					<footer class="site-foot">
+						<p class="fname">zatty's Blog<span>旅と日常とコードと</span></p>
+						<nav aria-label="フッター">
+							<a href={`${BASE_URL}/`}>TOP</a>
+							<a href={`${BASE_URL}/article/list/page=1`}>ARTICLES</a>
+						</nav>
+					</footer>
+				</div>
+				<button
+					class="menu-btn"
+					id="menuBtn"
+					type="button"
+					aria-expanded="false"
+					aria-controls="menu"
+					aria-label="メニューを開く"
+				>
+					<span class="bars" aria-hidden="true">
+						<svg viewBox="0 0 30 22" focusable="false">
+							<g class="burger">
+								<line x1="2" y1="4" x2="28" y2="4"></line>
+								<line x1="2" y1="11" x2="28" y2="11"></line>
+								<line x1="2" y1="18" x2="28" y2="18"></line>
+							</g>
+							<g class="cross">
+								<line x1="6" y1="3" x2="24" y2="19"></line>
+								<line x1="24" y1="3" x2="6" y2="19"></line>
+							</g>
+						</svg>
+					</span>
+					<small>MENU</small>
+				</button>
+				<div class="menu" id="menu" aria-hidden="true">
+					<div class="menu-inner">
+						<nav aria-label="メニュー">
+							<a href={`${BASE_URL}/`}>TOP<small>トップ</small></a>
+							<a href={`${BASE_URL}/article/list/page=1`}>ARTICLES<small>記事一覧</small></a>
+							<a href={`${BASE_URL}/#about`}>ABOUT<small>このブログについて</small></a>
+							<a href={`${BASE_URL}/profile`}>PROFILE<small>プロフィール</small></a>
+						</nav>
+						<div class="menu-tools">
+							<div>
+								<h3>SEARCH — 記事を探す</h3>
+								<form class="menu-search" id="menuSearchForm">
+									<span aria-hidden="true">⌕</span>
+									<input
+										id="menuSearch"
+										type="search"
+										placeholder="キーワードで検索"
+										aria-label="記事を検索"
+									/>
+								</form>
+							</div>
+							<div>
+								<h3>カテゴリー</h3>
+								<div class="chips">
+									{array__allCategory.map((c) => (
+										<a
+											class="chip"
+											href={`${BASE_URL}/article/category/${c.categorySlug}/page=1`}
+										>
+											{c.category}
+										</a>
+									))}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<script is:inline define:vars={{ BASE_URL }}>
+					(function () {
+						function initMenu() {
+							var menuBtn = document.getElementById('menuBtn');
+							var menu = document.getElementById('menu');
+							if (!menuBtn || !menu || menuBtn.dataset.ready) return;
+							menuBtn.dataset.ready = '1';
+							var menuOpen = false;
+							var menuLock = false;
+							function setMenu(open) {
+								menuOpen = !!open;
+								document.body.classList.toggle('menu-open', menuOpen);
+								menuBtn.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+								menuBtn.setAttribute(
+									'aria-label',
+									menuOpen ? 'メニューを閉じる' : 'メニューを開く'
+								);
+								menu.setAttribute('aria-hidden', menuOpen ? 'false' : 'true');
+							}
+							menuBtn.addEventListener('click', function () {
+								if (menuLock) return;
+								menuLock = true;
+								setTimeout(function () { menuLock = false; }, 280);
+								setMenu(!menuOpen);
+							});
+							document.addEventListener('keydown', function (e) {
+								if (e.key === 'Escape' && menuOpen) setMenu(false);
+							});
+							var form = document.getElementById('menuSearchForm');
+							if (form) {
+								form.addEventListener('submit', function (e) {
+									e.preventDefault();
+									var q = document.getElementById('menuSearch').value.trim();
+									window.location.href =
+										BASE_URL + '/search/' + (q ? '?keyword=' + encodeURIComponent(q) : '');
+								});
+							}
+						}
+						document.addEventListener('astro:page-load', initMenu);
+						initMenu();
+					})();
+				</script>
+			</>
+		) : (
+			<Footer />
+		)}
   	</body>
 </html>
