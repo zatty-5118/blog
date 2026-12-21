@@ -252,8 +252,9 @@ body.articlePage{
     #breadcrumbList{ padding-top:118px; }
     .site-head{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 28px;pointer-events:none;background:transparent;border-bottom:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
     .site-head>*{pointer-events:auto}
-    .logo{display:block;padding:8px 14px;line-height:0;min-height:44px}
-    .logo img{width:124px;height:auto}
+    /* Margin (not padding) keeps position; click area = logo image size. */
+    .logo{display:block;margin:8px 14px;padding:0;line-height:0}
+    .logo img{display:block;width:124px;height:auto}
     .head-nav{display:flex;align-items:center;gap:8px;padding-top:6px}
     .head-nav a{font-family:"Archivo",sans-serif;font-weight:800;font-size:14px;letter-spacing:.14em;min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;color:var(--ink);text-decoration:none;transition:background .3s,color .3s}
     .head-nav a:hover{background:var(--mint)}
@@ -296,7 +297,7 @@ body.articlePage{
     @media (max-width:720px){
         #breadcrumbList{padding-top:96px}
         .site-head{padding:14px 16px}
-        .logo{padding:7px 11px}
+        .logo{margin:7px 11px}
         .logo img{width:102px}
         .head-nav a{display:none}
         .foot-wrap{padding-left:20px;padding-right:20px}
