@@ -21,17 +21,11 @@ const {
   hierarchies,
   lists,
   articlePage,
-  profilePage,
   renewedChrome,
 } = Astro.props;
 
 const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
-const bodyClass = [
-  articlePage === true ? 'articlePage' : '',
-  profilePage === true ? 'profilePage' : '',
-]
-  .filter(Boolean)
-  .join(' ');
+const bodyClass = articlePage === true ? 'articlePage' : '';
 ---
 
 <!DOCTYPE html>

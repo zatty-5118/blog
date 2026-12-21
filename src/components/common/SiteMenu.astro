@@ -6,7 +6,7 @@
        chips with counts, theme toggle (slot "theme")
    - list:    TOP / ARTICLES / ABOUT, category chips filled by the
        list script into #menuChips
-   - article: TOP / ARTICLES / ABOUT / PROFILE, search, category
+   - article: TOP / ARTICLES / ABOUT, search, category
        chip links
    Behavior: scripts/modules/siteMenu.js. Styles: renewedChrome.scss. */
 import { BASE_URL } from '../../scripts/modules/baseURL.js';
@@ -49,15 +49,6 @@ const navLinks = isTop
         label: 'ABOUT',
         sub: 'このブログについて',
       },
-      ...(!isList
-        ? [
-            {
-              href: `${BASE_URL}/profile`,
-              label: 'PROFILE',
-              sub: 'プロフィール',
-            },
-          ]
-        : []),
     ];
 ---
 

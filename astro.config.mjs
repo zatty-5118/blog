@@ -37,6 +37,11 @@ export default defineConfig({
   },
   site: 'https://zatty-5118.github.io/',
   base: 'blog',
+  /* The profile page was removed (issue #44); send old links to the
+     top page, where the ABOUT section now covers it. */
+  redirects: {
+    '/profile': '/blog/',
+  },
   cacheDir: './node_modules/.cache/',
   outDir: './dist',
   build: {
