@@ -1,107 +1,110 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ArticleCard from '../components/modules/Card/ArticleCard';
-import SearchForm from '../components/modules/Search/SearchForm.jsx';
+/* Top page renewal (issue #44).
+   Design source of truth: the approved prototype
+   「zatty's Blog 旅と仕事と風案」. Data comes from microCMS via the
+   existing microcmsBlog.js; links go to the existing article / list /
+   category / search pages. Chrome (header / MENU / footer) is shared
+   with the article-list and article pages via components/common. */
+import MetaData from '../components/common/MetaData.astro';
+import GoogleTagManeger from '../components/common/GoogleTagManeger.astro';
+import RenewedFonts from '../components/common/RenewedFonts.astro';
+import SiteHeader from '../components/common/SiteHeader.astro';
+import SiteMenu from '../components/common/SiteMenu.astro';
+import SiteFooter from '../components/common/SiteFooter.astro';
+import Hero from '../components/modules/Top/Hero.astro';
+import LatestArticles from '../components/modules/Top/LatestArticles.astro';
+import About from '../components/modules/Top/About.astro';
 import { BASE_URL } from '../scripts/modules/baseURL.js';
-import { array__allArticleData } from "../scripts/api/microcms/microcmsBlog.js"
+import { array__allArticleData } from '../scripts/api/microcms/microcmsBlog.js';
 import { array__allCategory } from '../scripts/array__allCategory.js';
-import { array__allNewsData } from '../scripts/api/notion/notionNews.js';
-import { Picture } from 'astro-imagetools/components';
+import { monthName, yearMonthOf } from '../scripts/modules/articleDate.js';
+import { sortNewestFirst } from '../scripts/modules/articles.js';
 import '../styles/topPage.scss';
 
-const pubYears = Array.from(
-new Set(
-	array__allArticleData
-		.map(item => item.date?.slice(0, 4).toString())
-		.filter(Boolean)
-)).sort(); 
+const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
 
-const hierarchies = [];
+const articles = sortNewestFirst(array__allArticleData);
+const total = articles.length;
+const latest = articles.slice(0, 6);
 
-const lists = [];
+const countBy = (name) => articles.filter((a) => a.category === name).length;
+const counts = {
+  travel: countBy('旅行'),
+  frontend: countBy('フロントエンド'),
+  diaryHobby: countBy('日記') + countBy('趣味'),
+  categories: new Set(articles.map((a) => a.category)).size,
+};
+const categoryCounts = Object.fromEntries(
+  array__allCategory.map((c) => [c.category, countBy(c.category)])
+);
 
-const boolArticlePage = false;
+/* Period shown in the KV, derived from the article dates. */
+const oldest = articles[articles.length - 1];
+const newest = articles[0];
+const from = yearMonthOf(oldest.date);
+const to = yearMonthOf(newest.date);
+const kicker =
+  `ZATTY'S BLOG — ${monthName(oldest.date).toUpperCase()} ${from.y} TO ` +
+  `${monthName(newest.date).toUpperCase()} ${to.y}`;
 ---
 
-<Layout
-	url=`${BASE_URL}/`
-	title="zatty's Blog"
-	description="フロントエンドエンジニアの「zatty」が制作したAstro.jsベースのブログページです。ブログ記事はnotionで記述し、APIを使って表示させています。シンプルで見やすいデザインにしました。"
-	hierarchies={hierarchies}
-	lists={lists}
-	articlePage={boolArticlePage}
->
-	<main>
-		<section class="mainView">
-			<div class="mainView_image">
-				<Picture
-					src="/public/images/mainView/mainView_sp.jpg"
-					alt="zatty's Blog トップ画像"
-					loading="null"
-					decoding="null"
-					placeholder="none"
-					artDirectives={[
-						{
-							media: '(min-width: 768px)',
-							src: '/public/images/mainView/mainView_pc.jpg',
-						},
-					]}
-			  	/>	  
-			</div>
-		</section>
-		<section class="newArticle">
-			<div class="inner">
-				<h2>新着記事</h2>
-				<ArticleCard articles={array__allArticleData.slice(0, 6)} cardType="shadow" client:load/>
-				<div class="link">
-					<a href=`${BASE_URL}/article/list/page=1`>もっと見る</a>
-				</div>
-			</div>
-		</section>
-		<section class="searchArticle">
-			<div class="inner">
-				<h2>記事を検索</h2>
-				<SearchForm years={pubYears} client:load/>
-			</div>
-		</section>
-		<section class="categoryList">
-			<div class="inner">
-				<h2>カテゴリー</h2>
-				<div>
-					<ul>
-						{array__allCategory.map((value) =>
-							<li class={value.categorySlug}>
-								<a href={`${BASE_URL}/article/category/${value.categorySlug}/page=1`}>{value.category}</a>
-							</li>
-						)}
-					</ul>
-				</div>	
-			</div>
-		</section>	
-		<section class="newsList">
-			<div class="inner">
-				<h2>お知らせ</h2>
-				<ul>
-					{array__allNewsData.map((news) =>
-						<li>
-							<div class="head">
-								<div class="date">
-									<time datetime={news.date}>{`${new Date(news.date).getFullYear()}/${('0'+(new Date(news.date).getMonth()+1)).slice(-2)}/${('0'+(new Date(news.date).getDate())).slice(-2)}`}</time>
-								</div>
-								<div class="category">
-									<p class={`${
-									news.category === "Portfolio" ? "portfolio" : news.category === "Blog" ? "blog" : 
-									"storybook"
-									}`}>{news.category}</p>
-								</div>
-							</div>
-							<div class="title">
-								<p>{news.title}</p>
-							</div>
-						</li>
-					)}	
-				</ul>	
-			</div>
-		</section>
-	</main>
-</Layout>
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <MetaData
+      url={`${BASE_URL}/`}
+      title="zatty's Blog"
+      description="フロントエンドエンジニアの「zatty」が制作したAstro.jsベースのブログページです。旅と日常とコードの記録を並べています。"
+    />
+    <GoogleTagManeger id={GOOGLE_TAG_MANAGER} />
+    <RenewedFonts preconnect />
+    <script is:inline>
+      /* Apply the saved theme before first paint (no flash). */
+      (function () {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('zatty-blog-theme');
+        } catch (e) {}
+        const theme =
+          saved ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <SiteHeader logoAlt="zatty's Blogのロゴ" logoWidth={182} logoHeight={66}>
+      <div
+        class="range"
+        aria-label={`記事の期間 ${from.y}年${from.m}月から${to.y}年${to.m}月`}
+      >
+        {from.y}.<b>{from.m}</b><span class="arr">⟶</span>{to.y}.<b>{to.m}</b>
+      </div>
+    </SiteHeader>
+
+    <SiteMenu variant="top" categoryCounts={categoryCounts}>
+      <p slot="theme" style="margin-top:26px">
+        <button class="theme-btn" id="themeBtn" type="button">
+          ダークモードに切り替える
+        </button>
+      </p>
+    </SiteMenu>
+
+    <main>
+      <Hero kicker={kicker} total={total} counts={counts} />
+      <LatestArticles latest={latest} total={total} />
+      <About total={total} counts={counts} from={from} />
+      <SiteFooter
+        variant="big"
+        period={`${from.y}.${from.m} ⟶ ${to.y}.${to.m}`}
+      />
+    </main>
+
+    <script>
+      import { initTopPage } from '../scripts/modules/topPage.js';
+      initTopPage();
+    </script>
+  </body>
+</html>

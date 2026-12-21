@@ -1,0 +1,88 @@
+---
+/* Top page latest-articles list (issue #44): title, thumbnail,
+   category tag, number and vertical date per entry. */
+import { BASE_URL } from '../../../scripts/modules/baseURL.js';
+import { array__allCategory } from '../../../scripts/array__allCategory.js';
+import { pad, vdateLabel, vdateAria } from '../../../scripts/modules/articleDate.js';
+import { categorySlugOf } from '../../../scripts/modules/articles.js';
+const { latest, total } = Astro.props;
+
+const categorySlug = (name) => categorySlugOf(array__allCategory, name);
+---
+
+<section class="latest" id="latest" aria-label="最新の記事">
+  <div class="latest-head">
+    <h2>LATEST<small>最新の記事</small></h2>
+    <p class="catch-bubble">旅の記録も、コードの試行錯誤も。</p>
+  </div>
+  <div>
+    {
+      latest.map((a, i) => {
+        const articleUrl = `${BASE_URL}/article/view/${a.id}`;
+        return (
+          <section
+            class={`entry${i % 2 === 1 ? ' flip' : ''}`}
+            data-cat={categorySlug(a.category)}
+          >
+            <p class="vdate">
+              <span class="sr-only">{vdateAria(a.date)}</span>
+              <span aria-hidden="true">{vdateLabel(a.date)}</span>
+            </p>
+            <div class="entry-head">
+              <div class="entry-meta">
+                <span class="entry-num">
+                  <small>#</small>
+                  {pad(i + 1)}
+                  <span class="num-total"> / {total}</span>
+                </span>
+                <span class="cat-tag">{a.category}</span>
+              </div>
+              <a class="title" href={articleUrl}>
+                {a.title}
+              </a>
+            </div>
+            <div class="entry-foot">
+              <div class="photo-wrap">
+                <div class="back" />
+                <a
+                  class="photo"
+                  href={articleUrl}
+                  aria-label={`記事を開く: ${a.title}`}
+                >
+                  <img
+                    src={a.thumbnail.url}
+                    alt={a.title}
+                    width={a.thumbnail.width}
+                    height={a.thumbnail.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="curtain" aria-hidden="true" />
+                </a>
+                <a
+                  class="arrow"
+                  href={articleUrl}
+                  aria-label={`記事を開く: ${a.title}`}
+                  tabindex="-1"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M3.5 10.6h11.7l-4.7-4.7L12 4.4l7.6 7.6-7.6 7.6-1.5-1.5 4.7-4.7H3.5z"
+                      fill="#fff"
+                    />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+</section>
+
+<div class="view-all-wrap">
+  <a class="view-all" href={`${BASE_URL}/article/list/page=1`}>
+    記事一覧を見る
+  </a>
+</div>

@@ -1,0 +1,492 @@
+/* Renewed chrome (issue #44): shared header / logo / MENU overlay /
+   footer for the top, article-list and article pages. Page stylesheets
+   import this file and only declare their own differences through the
+   --chrome-* custom properties below (defaults = article-list values).
+   Values are the approved design values; do not change them here
+   without checking all three pages. */
+
+:root {
+    --bg: #f6f8f2;
+    --ink: #173028;
+    --ink-soft: #3d5a4e;
+    --sage: #8ab19e;
+    --deep: #2c5a47;
+    --mint: #dcebe0;
+    --dot: #9db8a6;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-en: 'Archivo', sans-serif;
+    --font-ja: 'Zen Kaku Gothic New', sans-serif;
+    --font-body: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+    /* Fixed greens that must not follow the top page dark theme,
+       where --deep / --ink turn light. */
+    --deep-fixed: #2c5a47;
+    --ink-fixed: #173028;
+    --on-deep: #f2f7f1;
+
+    /* Per-page chrome differences (overridden by page stylesheets). */
+    --chrome-head-padding: 20px 28px;
+    --chrome-head-padding-sm: 14px 16px;
+    --chrome-logo-margin: 8px 14px;
+    --chrome-logo-margin-sm: 7px 11px;
+    --chrome-logo-width: 124px;
+    --chrome-logo-width-sm: 102px;
+    --chrome-menu-btn-size: 84px;
+    --chrome-menu-btn-size-sm: 74px;
+    --chrome-menu-btn-offset: 26px;
+    --chrome-menu-btn-offset-sm: 18px;
+    --chrome-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    --chrome-menu-inner-padding: 110px 28px calc(140px + var(--chrome-safe-bottom));
+    --chrome-menu-inner-padding-sm: 96px 22px calc(130px + var(--chrome-safe-bottom));
+    --chrome-menu-nav-gap: 4px;
+    --chrome-menu-nav-size: clamp(24px, 3.6vw, 38px);
+    --chrome-menu-nav-size-sm: clamp(24px, 3.6vw, 38px);
+    --chrome-menu-nav-small-size: 12.5px;
+    --chrome-menu-nav-padding: 6px 0;
+    --chrome-menu-tools-margin: 52px;
+    --chrome-menu-tools-columns: minmax(0, 1fr);
+    --chrome-menu-tools-gap: 40px;
+    --chrome-menu-tools-gap-sm: 34px;
+    --chrome-menu-h3-size: 12.5px;
+    --chrome-menu-search-size: 16px;
+    --chrome-menu-search-max-width: none;
+    --chrome-menu-nav-line-height: 1.2;
+    --chrome-foot-padding-bottom: calc(120px + var(--chrome-safe-bottom));
+    --chrome-menu-clip: 68px;
+}
+
+/* Base reset shared by the top and article-list pages. The article
+   page keeps the global reset, so this stays a mixin (no output
+   unless included) instead of plain rules in this file. */
+@mixin renewed-base($focus-radius, $link-decoration: null) {
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+        overflow-x: hidden;
+        overflow-x: clip;
+        transition:
+            background 0.5s var(--ease),
+            color 0.5s var(--ease);
+    }
+    img {
+        display: block;
+        max-width: 100%;
+    }
+    button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+    a {
+        color: inherit;
+        @if $link-decoration {
+            text-decoration: $link-decoration;
+        }
+    }
+    :focus-visible {
+        outline: 3px solid var(--deep);
+        outline-offset: 3px;
+        border-radius: $focus-radius;
+    }
+}
+
+/* ---------- fixed header ---------- */
+.site-head {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: var(--chrome-head-padding);
+    pointer-events: none;
+    /* The article page shares the global `header` rule (sage fill);
+       the renewed header floats on the page background instead. */
+    background: transparent;
+    border-bottom: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.site-head > * {
+    pointer-events: auto;
+}
+/* Theme-green logo (header_blog_logo_green.svg, #2c5a47) directly on
+   the page background. Margin (not padding) keeps the position, so
+   the link click area is exactly the logo image size. */
+.logo {
+    display: block;
+    margin: var(--chrome-logo-margin);
+    padding: 0;
+    line-height: 0;
+}
+.logo img {
+    display: block;
+    width: var(--chrome-logo-width);
+    height: auto;
+}
+.head-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+}
+.head-nav a {
+    font-family: var(--font-en);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 999px;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+        background 0.3s,
+        color 0.3s;
+}
+.head-nav a:hover {
+    background: var(--mint);
+}
+.head-nav a[aria-current='page'] {
+    color: var(--deep);
+    box-shadow: inset 0 0 0 1.5px var(--deep);
+}
+
+/* ---------- MENU button ---------- */
+.menu-btn {
+    position: fixed;
+    right: var(--chrome-menu-btn-offset);
+    bottom: calc(var(--chrome-menu-btn-offset) + var(--chrome-safe-bottom));
+    z-index: 90;
+    width: var(--chrome-menu-btn-size);
+    height: var(--chrome-menu-btn-size);
+    border: 0;
+    border-radius: 50%;
+    background: var(--deep);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: 0 14px 34px rgba(23, 48, 40, 0.28);
+    transition:
+        transform 0.45s var(--ease),
+        background 0.3s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+    .menu-btn:hover {
+        transform: scale(1.07) rotate(-3deg);
+    }
+}
+.menu-btn .bars {
+    display: block;
+    width: 30px;
+    height: 22px;
+    line-height: 0;
+}
+.menu-btn .bars svg {
+    display: block;
+    width: 30px;
+    height: 22px;
+    overflow: visible;
+}
+.menu-btn .bars line {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.menu-btn .bars g {
+    transform-box: fill-box;
+    transform-origin: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+.menu-btn small {
+    font-family: var(--font-en);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+/* Icon is one SVG with two separate groups: the hamburger (3 lines)
+   and the × (2 diagonals only). The hidden group is removed with
+   visibility, not opacity alone — fading the middle bar out by
+   opacity while the outer bars transformed left its two ends behind
+   as white dots on iOS during the overlay's clip-path animation.
+   Open state therefore paints exactly two diagonal strokes.
+   body.menu-open and aria-expanded are written together by setMenu()
+   in scripts/modules/siteMenu.js, so they cannot desync. */
+.menu-btn .bars .burger {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity 0.22s ease,
+        transform 0.35s var(--ease),
+        visibility 0s;
+}
+.menu-btn .bars .cross {
+    opacity: 0;
+    visibility: hidden;
+    transform: rotate(-90deg) scale(0.55);
+    transition:
+        opacity 0.2s ease,
+        transform 0.35s var(--ease),
+        visibility 0s linear 0.35s;
+}
+body.menu-open .menu-btn .bars .burger,
+.menu-btn[aria-expanded='true'] .bars .burger {
+    opacity: 0;
+    visibility: hidden;
+    transform: rotate(90deg) scale(0.55);
+    transition:
+        opacity 0.2s ease,
+        transform 0.35s var(--ease),
+        visibility 0s linear 0.35s;
+}
+body.menu-open .menu-btn .bars .cross,
+.menu-btn[aria-expanded='true'] .bars .cross {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity 0.22s ease,
+        transform 0.35s var(--ease),
+        visibility 0s;
+}
+
+/* ---------- MENU overlay ---------- */
+.menu {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: var(--deep);
+    color: var(--on-deep);
+    clip-path: circle(
+        0px at calc(100% - var(--chrome-menu-clip)) calc(100% - var(--chrome-menu-clip))
+    );
+    visibility: hidden;
+    transition:
+        clip-path 0.75s var(--ease),
+        visibility 0s 0.75s;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior: contain;
+}
+body.menu-open .menu {
+    clip-path: circle(
+        150% at calc(100% - var(--chrome-menu-clip)) calc(100% - var(--chrome-menu-clip))
+    );
+    visibility: visible;
+    transition: clip-path 0.75s var(--ease);
+}
+.menu-inner {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--chrome-menu-inner-padding);
+}
+.menu nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chrome-menu-nav-gap);
+}
+.menu nav a {
+    text-align: left;
+    font-family: var(--font-en);
+    font-weight: 900;
+    font-size: var(--chrome-menu-nav-size);
+    line-height: var(--chrome-menu-nav-line-height);
+    letter-spacing: -0.01em;
+    color: var(--on-deep);
+    text-decoration: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: var(--chrome-menu-nav-padding);
+    transition:
+        transform 0.4s var(--ease),
+        color 0.3s;
+}
+.menu nav a small {
+    font-family: var(--font-ja);
+    font-size: var(--chrome-menu-nav-small-size);
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--sage);
+    white-space: nowrap;
+}
+.menu nav a:hover {
+    transform: translateX(8px);
+    color: #cfe6d4;
+}
+.menu-tools {
+    margin-top: var(--chrome-menu-tools-margin);
+    display: grid;
+    grid-template-columns: var(--chrome-menu-tools-columns);
+    gap: var(--chrome-menu-tools-gap);
+}
+.menu-tools > * {
+    min-width: 0;
+}
+.menu-tools h3 {
+    font-size: var(--chrome-menu-h3-size);
+    letter-spacing: 0.34em;
+    color: var(--sage);
+    margin-bottom: 16px;
+}
+.menu-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid rgba(242, 247, 241, 0.5);
+    padding-bottom: 10px;
+    max-width: var(--chrome-menu-search-max-width);
+}
+.menu-search input {
+    flex: 1;
+    background: none;
+    border: 0;
+    color: #fff;
+    font-size: var(--chrome-menu-search-size);
+    font-family: inherit;
+    min-height: 44px;
+    outline: none;
+    min-width: 0;
+}
+.menu-search input::placeholder {
+    color: rgba(242, 247, 241, 0.55);
+}
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.chip {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1.5px solid rgba(242, 247, 241, 0.55);
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--on-deep);
+    transition:
+        background 0.3s,
+        color 0.3s,
+        transform 0.3s var(--ease);
+}
+.chip:hover {
+    transform: translateY(-2px);
+}
+.chip[aria-pressed='true'] {
+    background: var(--on-deep);
+    color: var(--deep-fixed);
+}
+
+/* ---------- standard footer (article list / article) ---------- */
+.site-foot {
+    border-top: 2px dotted var(--dot);
+    margin-top: 60px;
+    padding: 44px 0 var(--chrome-foot-padding-bottom);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px 40px;
+    flex-wrap: wrap;
+    color: var(--ink);
+}
+.site-foot .fname {
+    font-family: var(--font-en);
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    margin: 0;
+}
+.site-foot .fname span {
+    display: block;
+    font-family: var(--font-ja);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--ink-soft);
+    margin-top: 6px;
+}
+.site-foot nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.site-foot nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: var(--font-en);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    text-decoration: none;
+}
+.site-foot nav a:hover {
+    background: var(--mint);
+}
+
+@media (max-width: 720px) {
+    .site-head {
+        padding: var(--chrome-head-padding-sm);
+    }
+    .logo {
+        margin: var(--chrome-logo-margin-sm);
+    }
+    .logo img {
+        width: var(--chrome-logo-width-sm);
+    }
+    .head-nav a {
+        display: none;
+    }
+    .menu-btn {
+        right: var(--chrome-menu-btn-offset-sm);
+        bottom: calc(var(--chrome-menu-btn-offset-sm) + var(--chrome-safe-bottom));
+        width: var(--chrome-menu-btn-size-sm);
+        height: var(--chrome-menu-btn-size-sm);
+    }
+    :root {
+        --chrome-menu-clip: 55px;
+    }
+    .menu-inner {
+        padding: var(--chrome-menu-inner-padding-sm);
+    }
+    .menu nav a {
+        font-size: var(--chrome-menu-nav-size-sm);
+    }
+    .menu-tools {
+        gap: var(--chrome-menu-tools-gap-sm);
+    }
+}

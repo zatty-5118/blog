@@ -1,0 +1,692 @@
+/* Article list renewal (issue #44), from the approved sample
+   「zatty's Blog 記事一覧見本」 (Kirin articles-based). Shared chrome
+   lives in renewedChrome.scss; this file keeps the list design. */
+@import './renewedChrome.scss';
+
+/* Shared pill shape for the category chips, card tags and page
+   buttons (zatty Design System Chip, blog theme). */
+@mixin chip-pill(
+    $min-height,
+    $padding,
+    $border,
+    $background,
+    $font-size,
+    $font-weight,
+    $transition: false
+) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: $min-height;
+    padding: $padding;
+    border: $border;
+    border-radius: 999px;
+    background: $background;
+    color: var(--chip-ink);
+    font-size: $font-size;
+    font-weight: $font-weight;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+    @if $transition {
+        transition:
+            background-color 150ms var(--ease),
+            color 150ms var(--ease),
+            border-color 150ms var(--ease),
+            transform 150ms var(--ease),
+            box-shadow 150ms var(--ease);
+    }
+}
+
+@mixin chip-selected {
+    background: linear-gradient(135deg, var(--chip-deep) 0%, var(--chip-deep-2) 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+@mixin chip-hover {
+    border-color: var(--chip-hover-line);
+    background: var(--chip-hover-bg);
+    transform: translateY(-1px);
+}
+
+@mixin chip-focus {
+    outline: 2px solid var(--chip-deep);
+    outline-offset: 2px;
+}
+
+@mixin cat-dot($margin-right) {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sage);
+    flex: none;
+    margin-right: $margin-right;
+}
+:root {
+    color-scheme: light;
+    --faint: #b7c6ba;
+    --line: #cfddd2;
+    --card: #ffffff;
+    --band-travel: #c9dfcd;
+    --band-frontend: #c3d5e2;
+    --band-diary: #ecdcbd;
+    --band-hobby: #e3cbdc;
+    --dot-travel: #2e7d5b;
+    --dot-frontend: #38618c;
+    --dot-diary: #a8742c;
+    --dot-hobby: #8a5a7d;
+
+    /* zatty Design System Chip (blog theme) tokens. */
+    --chip-ink: #3a3c41;
+    --chip-line: #d4d6d8;
+    --chip-deep: #4e7963;
+    --chip-deep-2: #59866e;
+    --chip-hover-line: #74aa8f;
+    --chip-hover-bg: #f7f8f7;
+    --chip-count: #707580;
+    --tag-bg: #eff0f0;
+}
+@include renewed-base(6px, none);
+.wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding-left: 6vw;
+    padding-right: 6vw;
+}
+
+/* ---------- page head (dotted rules, Kirin-like rhythm) ---------- */
+.page-head {
+    padding-top: 150px;
+}
+.crumb {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    padding-bottom: 18px;
+}
+.crumb a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 2px;
+}
+.crumb a:hover {
+    color: var(--ink);
+}
+.crumb .sep {
+    flex: 0 0 34px;
+    border-top: 2px dotted var(--dot);
+}
+.crumb .here {
+    color: var(--ink);
+}
+.head-band {
+    border-top: 2px dotted var(--dot);
+    padding: 44px 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+}
+.head-band h1 {
+    font-family: var(--font-en);
+    font-weight: 900;
+    font-size: clamp(36px, 4.6vw, 62px);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.head-band h1 small {
+    font-family: var(--font-ja);
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    color: var(--ink-soft);
+}
+
+/* ---------- layout: cards + filter sidebar ---------- */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 272px;
+    gap: 64px;
+    padding-top: 30px;
+    padding-bottom: 40px;
+    align-items: start;
+}
+.side {
+    position: sticky;
+    top: 118px;
+    order: 2;
+}
+.search-box {
+    margin-top: 2px;
+}
+.search-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.24em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+}
+.search-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 0 18px;
+    transition: border-color 0.3s;
+}
+.search-field:focus-within {
+    border-color: var(--deep);
+}
+.search-field svg {
+    flex: none;
+    color: var(--ink-soft);
+}
+.search-field input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+    min-height: 48px;
+}
+.search-field input::placeholder {
+    color: var(--ink-soft);
+    opacity: 0.75;
+    font-size: 16px;
+}
+.clear-btn {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--ink-soft);
+}
+.clear-btn:hover {
+    background: var(--mint);
+    color: var(--ink);
+}
+.search-field.has-q .clear-btn {
+    display: inline-flex;
+}
+.cat-list {
+    margin-top: 14px;
+    border-bottom: 2px dotted var(--dot);
+    padding-bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+/* zatty Design System Chip (blog theme): outline variant, md size; selected = solid */
+.cat-chip {
+    @include chip-pill(36px, 0 14px, 1px solid var(--chip-line), transparent, 14px, 500, true);
+}
+.cat-chip .cdot {
+    @include cat-dot(4px);
+}
+@each $cat in travel, frontend, diary, hobby {
+    .cat-chip[data-cat='#{$cat}'] .cdot {
+        background: var(--dot-#{$cat});
+    }
+}
+.cat-chip .cnt {
+    font-family: var(--font-en);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--chip-count);
+    margin-left: 4px;
+}
+@media (hover: hover) {
+    .cat-chip:hover {
+        @include chip-hover;
+    }
+}
+.cat-chip:active {
+    transform: translateY(0);
+}
+.cat-chip:focus-visible {
+    @include chip-focus;
+}
+.cat-chip[aria-pressed='true'] {
+    @include chip-selected;
+}
+.cat-chip[aria-pressed='true'] .cdot {
+    background: #fff;
+}
+.cat-chip[aria-pressed='true'] .cnt {
+    color: #fff;
+    opacity: 0.85;
+}
+.side-note {
+    margin-top: 24px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    text-align: center;
+    font-weight: 500;
+}
+
+/* ---------- cards ---------- */
+.result-bar {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 24px;
+}
+.result-bar[hidden] {
+    display: none;
+}
+.result-cond {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--deep);
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 52px 40px;
+}
+.card {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 18px;
+    border-bottom: 2px dotted var(--dot);
+    padding-bottom: 34px;
+    transform: translateY(26px) scale(0.985);
+    transition: transform 0.7s var(--ease);
+}
+.date-rail {
+    padding-top: 8px;
+    text-align: center;
+    color: var(--deep);
+    font-family: var(--font-en);
+}
+.date-rail .mon {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+}
+.date-rail .dline {
+    display: block;
+    width: 28px;
+    height: 2px;
+    background: var(--deep);
+    margin: 9px auto;
+}
+.date-rail .day {
+    display: block;
+    font-size: 31px;
+    font-weight: 900;
+    line-height: 1;
+}
+.date-rail .year {
+    display: block;
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+}
+.card-main {
+    min-width: 0;
+}
+.card.in {
+    transform: none;
+}
+.thumb {
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--card);
+    box-shadow: 0 10px 30px rgba(23, 48, 40, 0.1);
+    transition:
+        transform 0.5s var(--ease),
+        box-shadow 0.5s var(--ease);
+}
+.card:hover .thumb,
+.card:focus-visible .thumb {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 42px rgba(23, 48, 40, 0.18);
+}
+.band {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+}
+.band .leader {
+    flex: 1;
+    border-top: 2px dotted currentColor;
+    opacity: 0.45;
+}
+.band .num {
+    font-family: var(--font-en);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+@each $cat in travel, frontend, diary, hobby {
+    .card[data-cat='#{$cat}'] .band {
+        background: var(--band-#{$cat});
+    }
+}
+.thumb-img {
+    aspect-ratio: 16/10;
+    overflow: hidden;
+}
+.thumb-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease);
+}
+.card:hover .thumb-img img,
+.card:focus-visible .thumb-img img {
+    transform: scale(1.06);
+}
+.card-body {
+    padding: 20px 4px 0;
+}
+.tag-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+/* zatty Design System Chip (blog theme): soft variant, sm size */
+.tag {
+    @include chip-pill(28px, 0 10px, 1px solid transparent, var(--tag-bg), 12px, 500);
+}
+.tag .cdot {
+    @include cat-dot(3px);
+}
+@each $cat in travel, frontend, diary, hobby {
+    .card[data-cat='#{$cat}'] .tag .cdot {
+        background: var(--dot-#{$cat});
+    }
+}
+.card h3 {
+    margin-top: 12px;
+    font-size: clamp(18px, 1.7vw, 21px);
+    font-weight: 900;
+    line-height: 1.55;
+    line-break: strict;
+    overflow-wrap: anywhere;
+    transition: color 0.3s;
+}
+.card:hover h3 {
+    color: var(--deep);
+}
+.desc {
+    margin-top: 10px;
+    font-size: 14.5px;
+    line-height: 1.85;
+    font-weight: 500;
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.read-row {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    color: var(--deep);
+}
+.read-row .arrow {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    letter-spacing: 0;
+    transition:
+        background 0.35s,
+        color 0.35s,
+        transform 0.45s var(--ease);
+}
+.card:hover .read-row .arrow {
+    background: var(--deep);
+    color: var(--on-deep);
+    transform: translateX(4px);
+}
+.empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 70px 20px;
+    border: 2px dotted var(--dot);
+    border-radius: 24px;
+}
+.empty p {
+    font-weight: 900;
+    font-size: 18px;
+}
+.empty small {
+    display: block;
+    margin-top: 10px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    line-height: 1.8;
+}
+.empty button {
+    margin-top: 24px;
+    min-height: 48px;
+    padding: 12px 30px;
+    border-radius: 999px;
+    background: var(--deep);
+    color: var(--on-deep);
+    font-weight: 900;
+    transition: transform 0.35s var(--ease);
+}
+.empty button:hover {
+    transform: translateY(-2px);
+}
+.article-list {
+    scroll-margin-top: 112px;
+}
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 54px 0 30px;
+}
+.pagination[hidden] {
+    display: none;
+}
+.page-btn {
+    @include chip-pill(
+        44px,
+        0 14px,
+        1px solid var(--chip-line),
+        rgba(255, 255, 255, 0.55),
+        14px,
+        700,
+        true
+    );
+    justify-content: center;
+    min-width: 44px;
+}
+.page-btn.page-num {
+    padding: 0 10px;
+    font-family: 'Archivo', 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 800;
+}
+@media (hover: hover) {
+    .page-btn:not(:disabled):not([aria-current='page']):hover {
+        @include chip-hover;
+    }
+}
+.page-btn:not(:disabled):active {
+    transform: translateY(0);
+}
+.page-btn:focus-visible {
+    @include chip-focus;
+}
+.page-btn[aria-current='page'] {
+    @include chip-selected;
+}
+.page-btn:disabled {
+    opacity: 0.38;
+    cursor: default;
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1020px) {
+    .head-band {
+        padding-bottom: 6px;
+    }
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        padding-top: 22px;
+    }
+    .side {
+        position: static;
+        order: 0;
+    }
+    .cat-list {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        align-items: center;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin-top: 12px;
+        padding: 2px 2px 16px;
+        margin-left: -2px;
+        margin-right: -2px;
+    }
+    .cat-list::-webkit-scrollbar {
+        display: none;
+    }
+    .cat-chip {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 0 16px;
+    }
+    .side-note {
+        display: none;
+    }
+    .search-box {
+        max-width: 480px;
+    }
+}
+@media (max-width: 720px) {
+    .wrap {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    .page-head {
+        padding-top: 118px;
+    }
+    .crumb {
+        padding-bottom: 10px;
+    }
+    .head-band {
+        border-top: 0;
+        padding: 18px 0 2px;
+    }
+    .head-band h1 {
+        gap: 14px;
+    }
+    .head-band h1 small {
+        font-size: 14px;
+    }
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 44px;
+    }
+    .card {
+        grid-template-columns: 46px minmax(0, 1fr);
+        gap: 13px;
+        padding-bottom: 30px;
+    }
+    .date-rail {
+        padding-top: 6px;
+    }
+    .date-rail .mon {
+        font-size: 11px;
+    }
+    .date-rail .dline {
+        width: 22px;
+        margin: 7px auto;
+    }
+    .date-rail .day {
+        font-size: 24px;
+    }
+    .date-rail .year {
+        font-size: 10.5px;
+        margin-top: 5px;
+    }
+    .thumb {
+        border-radius: 18px;
+    }
+    .article-list {
+        scroll-margin-top: 96px;
+    }
+    .pagination {
+        gap: 6px;
+        padding: 44px 0 24px;
+    }
+    .page-btn {
+        padding: 0 13px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .card {
+        opacity: 1;
+        transform: none;
+    }
+}
