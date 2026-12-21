@@ -109,10 +109,21 @@ const boolArticlePage = true;
                 img.alt = t.alt || '';
                 count.textContent = (index + 1) + ' / ' + targets.length;
             };
-            const open = (i) => { index = i; show(); box.classList.add('open'); document.body.style.overflow = 'hidden'; };
-            const close = () => { box.classList.remove('open'); document.body.style.overflow = ''; };
+            let lastFocus = null;
+            const open = (i) => { index = i; show(); lastFocus = document.activeElement; box.classList.add('open'); document.body.style.overflow = 'hidden'; box.querySelector('.lightbox-close').focus(); };
+            const close = () => { box.classList.remove('open'); document.body.style.overflow = ''; if(lastFocus) lastFocus.focus(); };
             const step = (d) => { index = (index + d + targets.length) % targets.length; show(); };
-            targets.forEach((t, i) => t.addEventListener('click', () => open(i)));
+            targets.forEach((t, i) => {
+                t.addEventListener('click', () => open(i));
+                /* Images are click targets, so make them keyboard
+                   operable too. */
+                t.tabIndex = 0;
+                t.setAttribute('role', 'button');
+                t.setAttribute('aria-label', (t.alt || '画像') + 'を拡大表示');
+                t.addEventListener('keydown', (e) => {
+                    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(i); }
+                });
+            });
             box.querySelector('.lightbox-close').addEventListener('click', close);
             box.querySelector('.lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
             box.querySelector('.lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
@@ -122,6 +133,12 @@ const boolArticlePage = true;
                 if(e.key === 'Escape') close();
                 if(e.key === 'ArrowLeft') step(-1);
                 if(e.key === 'ArrowRight') step(1);
+                if(e.key === 'Tab'){
+                    const btns = Array.from(box.querySelectorAll('button'));
+                    const first = btns[0], last = btns[btns.length - 1];
+                    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+                    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+                }
             });
             let startX = null;
             box.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });

@@ -37,13 +37,19 @@ export function initArticleList() {
       'DEC',
     ];
     var PAGE = 10;
-    var state = { cat: initialCat, q: '', page: initialPage };
-    /* Search route compatibility: ?keyword= / ?category= (slug or ja) */
+    var state = { cat: initialCat, q: '', page: initialPage, year: '' };
+    /* Search route compatibility: ?keyword= / ?category= (slug or ja)
+       / ?pubYear= (the pre-renewal search form linked with it) */
     try {
       var params = new URLSearchParams(window.location.search);
       var kw = params.get('keyword');
       if (kw) {
         state.q = kw;
+        state.page = 1;
+      }
+      var yearParam = params.get('pubYear');
+      if (yearParam && /^\d{4}$/.test(yearParam)) {
+        state.year = yearParam;
         state.page = 1;
       }
       var catParam = params.get('category');
@@ -85,6 +91,8 @@ export function initArticleList() {
       var q = state.q.trim().toLowerCase();
       return ARTICLES.filter(function (a) {
         if (state.cat !== 'all' && a.cat !== state.cat) return false;
+        if (state.year && a.date.indexOf(state.year + '.') !== 0)
+          return false;
         if (!q) return true;
         return (
           (a.title + ' ' + a.desc + ' ' + CATS[a.cat])
@@ -209,6 +217,7 @@ export function initArticleList() {
         document
           .getElementById('resetBtn')
           .addEventListener('click', function () {
+            state.year = '';
             setCat('all');
             setQuery('');
           });
@@ -230,6 +239,7 @@ export function initArticleList() {
       }
       var cond = [];
       if (state.cat !== 'all') cond.push(CATS[state.cat]);
+      if (state.year) cond.push(state.year + '年');
       if (state.q.trim()) cond.push('「' + state.q.trim() + '」');
       document.getElementById('resultBar').hidden = cond.length === 0;
       document.getElementById('resultCond').textContent = cond.length

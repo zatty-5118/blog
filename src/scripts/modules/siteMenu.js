@@ -24,6 +24,15 @@ export function initSiteMenu() {
             menuOpen ? 'メニューを閉じる' : 'メニューを開く'
         );
         menu.setAttribute('aria-hidden', menuOpen ? 'false' : 'true');
+        /* Keep keyboard focus out of the aria-hidden overlay: move it
+           to the first menu link on open, back to the button on close
+           when focus was inside the menu. */
+        if (menuOpen) {
+            const first = menu.querySelector('nav a');
+            if (first) first.focus({ preventScroll: true });
+        } else if (menu.contains(document.activeElement)) {
+            menuBtn.focus({ preventScroll: true });
+        }
     }
 
     menuBtn.addEventListener('click', () => {
