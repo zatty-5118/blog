@@ -126,6 +126,10 @@
    the link click area is exactly the logo image size. */
 .logo {
     display: block;
+    /* Global `body a` stretches links to 100%; keep the click area
+       exactly the logo image size on every renewed page. */
+    width: fit-content;
+    height: fit-content;
     margin: var(--chrome-logo-margin);
     padding: 0;
     line-height: 0;
