@@ -17,7 +17,7 @@ import SiteFooter from '../../common/SiteFooter.astro';
 import { BASE_URL } from '../../../scripts/modules/baseURL.js';
 import { array__allArticleData } from '../../../scripts/api/microcms/microcmsBlog.js';
 import { array__allCategory } from '../../../scripts/array__allCategory.js';
-import { categorySlugOf } from '../../../scripts/modules/articleDate.js';
+import { categorySlugOf, sortNewestFirst } from '../../../scripts/modules/articles.js';
 import '../../../styles/articleListPage.scss';
 
 const {
@@ -33,16 +33,14 @@ const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
 const slugOf = (name) => categorySlugOf(array__allCategory, name);
 
 /* Newest first; strip body content, keep only what the list renders. */
-const articles = [...array__allArticleData]
-  .sort((a, b) => new Date(b.date) - new Date(a.date))
-  .map((a) => ({
-    id: a.id,
-    title: a.title,
-    desc: a.description ?? '',
-    date: a.date.replaceAll('-', '.'),
-    cat: slugOf(a.category),
-    thumb: a.thumbnail?.url ?? '',
-  }));
+const articles = sortNewestFirst(array__allArticleData).map((a) => ({
+  id: a.id,
+  title: a.title,
+  desc: a.description ?? '',
+  date: a.date.replaceAll('-', '.'),
+  cat: slugOf(a.category),
+  thumb: a.thumbnail?.url ?? '',
+}));
 ---
 
 <!DOCTYPE html>

@@ -2,7 +2,51 @@
 /* Top page ABOUT section (issue #44). */
 import { BASE_URL } from '../../../scripts/modules/baseURL.js';
 import { pad } from '../../../scripts/modules/articleDate.js';
+
 const { total, counts, from } = Astro.props;
+
+const stats = [
+  { value: total, label: 'ARTICLES 記事' },
+  { value: pad(counts.categories), label: 'CATEGORIES' },
+  { value: from.y, label: 'SINCE 開始' },
+  /* Fixed value: the photo count cannot be derived from the CMS. */
+  { value: 123, label: 'PHOTOS 記事の写真' },
+];
+
+const factLists = [
+  {
+    heading: 'SKILLS — スキル',
+    items: [
+      'HTML / CSS / Sass(SCSS) / JavaScript',
+      'React / Astro.js',
+      'GitHub / VS Code / npm / Node.js / Vite',
+      'Illustrator / Photoshop / Adobe XD',
+    ],
+  },
+  {
+    heading: 'LIKES — 好きなこと',
+    items: [
+      '野球観戦（横浜DeNAベイスターズ、ファン歴17年）',
+      '旅行（好きな旅先はハワイと宮古島）',
+      'テニス（小学校1年生から）',
+      'スキー / 模型制作 / ゲーム',
+    ],
+  },
+];
+
+const links = [
+  { href: `${BASE_URL}/profile`, label: 'プロフィール →', external: false },
+  {
+    href: 'https://zatty-5118.github.io/portfolio/',
+    label: 'ポートフォリオ →',
+    external: true,
+  },
+  {
+    href: 'https://zatty-5118.github.io/storybook/',
+    label: 'Storybook →',
+    external: true,
+  },
+];
 ---
 
 <section class="about" id="about">
@@ -23,31 +67,29 @@ const { total, counts, from } = Astro.props;
       </p>
     </div>
     <div class="about-stats">
-      <div><b>{total}</b><span>ARTICLES 記事</span></div>
-      <div><b>{pad(counts.categories)}</b><span>CATEGORIES</span></div>
-      <div><b>{from.y}</b><span>SINCE 開始</span></div>
-      <div><b>123</b><span>PHOTOS 記事の写真</span></div>
+      {
+        stats.map((stat) => (
+          <div>
+            <b>{stat.value}</b>
+            <span>{stat.label}</span>
+          </div>
+        ))
+      }
     </div>
   </div>
   <div class="about-facts">
-    <div>
-      <h3>SKILLS — スキル</h3>
-      <ul>
-        <li>HTML / CSS / Sass(SCSS) / JavaScript</li>
-        <li>React / Astro.js</li>
-        <li>GitHub / VS Code / npm / Node.js / Vite</li>
-        <li>Illustrator / Photoshop / Adobe XD</li>
-      </ul>
-    </div>
-    <div>
-      <h3>LIKES — 好きなこと</h3>
-      <ul>
-        <li>野球観戦（横浜DeNAベイスターズ、ファン歴17年）</li>
-        <li>旅行（好きな旅先はハワイと宮古島）</li>
-        <li>テニス（小学校1年生から）</li>
-        <li>スキー / 模型制作 / ゲーム</li>
-      </ul>
-    </div>
+    {
+      factLists.map((fact) => (
+        <div>
+          <h3>{fact.heading}</h3>
+          <ul>
+            {fact.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
     <div>
       <h3>BEACH — 好きなビーチ</h3>
       <p>
@@ -56,16 +98,16 @@ const { total, counts, from } = Astro.props;
     </div>
   </div>
   <div class="about-links">
-    <a href={`${BASE_URL}/profile`}>プロフィール →</a>
-    <a
-      href="https://zatty-5118.github.io/portfolio/"
-      target="_blank"
-      rel="noopener">ポートフォリオ →</a
-    >
-    <a
-      href="https://zatty-5118.github.io/storybook/"
-      target="_blank"
-      rel="noopener">Storybook →</a
-    >
+    {
+      links.map((link) => (
+        <a
+          href={link.href}
+          target={link.external ? '_blank' : undefined}
+          rel={link.external ? 'noopener' : undefined}
+        >
+          {link.label}
+        </a>
+      ))
+    }
   </div>
 </section>

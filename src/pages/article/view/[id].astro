@@ -1,155 +1,97 @@
 ---
+/* Article page (issue #44): original article design with the
+   shared renewed chrome. URLs, OGP/meta and structured data are
+   unchanged; behavior is in scripts/modules/lightbox.js. */
 import Layout from '../../../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import { BASE_URL } from '../../../scripts/modules/baseURL';
+import { BASE_URL } from '../../../scripts/modules/baseURL.js';
 import { array__allArticleData } from '../../../scripts/api/microcms/microcmsBlog.js';
 import { array__allCategory } from '../../../scripts/array__allCategory.js';
-import { transformHtml } from "../../../scripts/utils/transformHtml.js"
+import { transformHtml } from '../../../scripts/utils/transformHtml.js';
+import { categorySlugOf } from '../../../scripts/modules/articles.js';
+import { dottedDate } from '../../../scripts/modules/articleDate.js';
 import '../../../styles/articlePage.scss';
 
 export async function getStaticPaths() {
-    array__allArticleData.filter((article) => {
-        return array__allCategory.filter((value) => {
-            if(article.category.includes(value.category)){
-                return article["categorySlug"] = value.categorySlug;
-            }
-        });
-    });
-
-    return array__allArticleData.map((elem) => ({
-        params: {id: elem.id},
-        props: {
-            title: elem.title,
-            thumbnail: elem.thumbnail.url,
-            date: elem.date,
-            category_ja: elem.category,
-            category_slug: elem.categorySlug,
-            description: elem.description,
-            content: elem.content
-        }
-    }))
+  return array__allArticleData.map((article) => ({
+    params: { id: article.id },
+    props: {
+      title: article.title,
+      thumbnail: article.thumbnail.url,
+      date: article.date,
+      category_ja: article.category,
+      category_slug: categorySlugOf(array__allCategory, article.category),
+      description: article.description,
+      content: article.content,
+    },
+  }));
 }
 
-
 const { id } = Astro.params;
-const { title,thumbnail,date,category_ja,category_slug,content,description } = Astro.props;
+const { title, thumbnail, date, category_ja, category_slug, content, description } =
+  Astro.props;
 
 const transformedContent = transformHtml(content);
+const articlePath = `${BASE_URL}/article/view/${id}`;
 
-const hierarchies = [
-    {
-        position : 2,
-        itemName: `${title}`,
-        itemPath: `${BASE_URL}/article/view/${id}`
-    },
-
-];
-
-const lists = [
-    { 
-        name: `${title}`,
-        path: `${BASE_URL}/article/view/${id}`
-    },
-];
-const boolArticlePage = true;
+const hierarchies = [{ position: 2, itemName: title, itemPath: articlePath }];
+const lists = [{ name: title, path: articlePath }];
 ---
 
-<Layout 
-    title=`${title} | zatty's Blog`
-    description={description}
-    url=`${BASE_URL}/article/view/${id}`
-    hierarchies={hierarchies}
-    lists={lists}
-    articlePage={boolArticlePage}
-    renewedChrome={true}
+<Layout
+  title={`${title} | zatty's Blog`}
+  description={description}
+  url={articlePath}
+  hierarchies={hierarchies}
+  lists={lists}
+  articlePage={true}
+  renewedChrome={true}
 >
-    <main>
-        <article>
-            <section id="mainView">
-                <section class="top">
-                    <div class="image">
-                        <Image src={thumbnail} alt={title} width={640} height={360}>
-                    </div>
-                    <div class="title">
-                        <h1>{title}</h1>
-                    </div>    
-                </section>
-                <section class="info">
-                    <div id={category_slug} class="category">
-                        <a href=`${BASE_URL}/article/category/${category_slug}/page=1`>{category_ja}</a>
-                    </div>
-                    <div class="date">
-                        <time datetime={date} itemprop="datePublished">{`${new Date(date).getFullYear()}.${('0'+(new Date(date).getMonth()+1)).slice(-2)}.${('0'+(new Date(date).getDate())).slice(-2)}`}</time>
-                    </div>
-                </section>
-            </section>
-            <section id="mainContent" set:html={transformedContent}></section>
-        </article>
-    </main>
+  <main>
+    <article>
+      <section id="mainView">
+        <section class="top">
+          <div class="image">
+            <Image src={thumbnail} alt={title} width={640} height={360} />
+          </div>
+          <div class="title">
+            <h1>{title}</h1>
+          </div>
+        </section>
+        <section class="info">
+          <div id={category_slug} class="category">
+            <a href={`${BASE_URL}/article/category/${category_slug}/page=1`}>
+              {category_ja}
+            </a>
+          </div>
+          <div class="date">
+            <time datetime={date} itemprop="datePublished">
+              {dottedDate(date)}
+            </time>
+          </div>
+        </section>
+      </section>
+      <section id="mainContent" set:html={transformedContent}></section>
+    </article>
+  </main>
 
-    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="画像拡大表示">
-        <img id="lightboxImg" src="" alt="">
-        <button type="button" class="lightbox-close" aria-label="閉じる">×</button>
-        <button type="button" class="lightbox-prev" aria-label="前の画像">‹</button>
-        <button type="button" class="lightbox-next" aria-label="次の画像">›</button>
-        <div class="lightbox-count" id="lightboxCount"></div>
-    </div>
-    <script>
-        function initLightbox(){
-            const box = document.getElementById('lightbox');
-            if(!box || box.dataset.ready) return;
-            box.dataset.ready = '1';
-            const img = document.getElementById('lightboxImg');
-            const count = document.getElementById('lightboxCount');
-            const targets = Array.from(document.querySelectorAll('#mainView .image img, #mainContent img'));
-            let index = 0;
-            const show = () => {
-                const t = targets[index];
-                img.src = t.currentSrc || t.src;
-                img.alt = t.alt || '';
-                count.textContent = (index + 1) + ' / ' + targets.length;
-            };
-            let lastFocus = null;
-            const open = (i) => { index = i; show(); lastFocus = document.activeElement; box.classList.add('open'); document.body.style.overflow = 'hidden'; box.querySelector('.lightbox-close').focus(); };
-            const close = () => { box.classList.remove('open'); document.body.style.overflow = ''; if(lastFocus) lastFocus.focus(); };
-            const step = (d) => { index = (index + d + targets.length) % targets.length; show(); };
-            targets.forEach((t, i) => {
-                t.addEventListener('click', () => open(i));
-                /* Images are click targets, so make them keyboard
-                   operable too. */
-                t.tabIndex = 0;
-                t.setAttribute('role', 'button');
-                t.setAttribute('aria-label', (t.alt || '画像') + 'を拡大表示');
-                t.addEventListener('keydown', (e) => {
-                    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(i); }
-                });
-            });
-            box.querySelector('.lightbox-close').addEventListener('click', close);
-            box.querySelector('.lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
-            box.querySelector('.lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
-            box.addEventListener('click', (e) => { if(e.target === box) close(); });
-            document.addEventListener('keydown', (e) => {
-                if(!box.classList.contains('open')) return;
-                if(e.key === 'Escape') close();
-                if(e.key === 'ArrowLeft') step(-1);
-                if(e.key === 'ArrowRight') step(1);
-                if(e.key === 'Tab'){
-                    const btns = Array.from(box.querySelectorAll('button'));
-                    const first = btns[0], last = btns[btns.length - 1];
-                    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
-                    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
-                }
-            });
-            let startX = null;
-            box.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
-            box.addEventListener('touchend', (e) => {
-                if(startX === null) return;
-                const dx = e.changedTouches[0].clientX - startX;
-                if(Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
-                startX = null;
-            }, { passive: true });
-        }
-        document.addEventListener('astro:page-load', initLightbox);
-        initLightbox();
-    </script>
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="画像拡大表示"
+  >
+    <img id="lightboxImg" src="" alt="" />
+    <button type="button" class="lightbox-close" aria-label="閉じる">×</button>
+    <button type="button" class="lightbox-prev" aria-label="前の画像">‹</button>
+    <button type="button" class="lightbox-next" aria-label="次の画像">›</button>
+    <div class="lightbox-count" id="lightboxCount"></div>
+  </div>
+
+  <script>
+    import { initLightbox } from '../../../scripts/modules/lightbox.js';
+    document.addEventListener('astro:page-load', initLightbox);
+    initLightbox();
+  </script>
 </Layout>

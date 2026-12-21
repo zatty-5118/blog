@@ -17,102 +17,94 @@ import About from '../components/modules/Top/About.astro';
 import { BASE_URL } from '../scripts/modules/baseURL.js';
 import { array__allArticleData } from '../scripts/api/microcms/microcmsBlog.js';
 import { array__allCategory } from '../scripts/array__allCategory.js';
-import { monthName } from '../scripts/modules/articleDate.js';
+import { monthName, yearMonthOf } from '../scripts/modules/articleDate.js';
+import { sortNewestFirst } from '../scripts/modules/articles.js';
 import '../styles/topPage.scss';
 
 const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
 
-/* Newest first, regardless of the order the API returns. */
-const articles = [...array__allArticleData].sort(
-    (a, b) => new Date(b.date) - new Date(a.date)
-);
+const articles = sortNewestFirst(array__allArticleData);
 const total = articles.length;
 const latest = articles.slice(0, 6);
 
 const countBy = (name) => articles.filter((a) => a.category === name).length;
 const counts = {
-    travel: countBy('旅行'),
-    frontend: countBy('フロントエンド'),
-    diaryHobby: countBy('日記') + countBy('趣味'),
-    categories: new Set(articles.map((a) => a.category)).size,
+  travel: countBy('旅行'),
+  frontend: countBy('フロントエンド'),
+  diaryHobby: countBy('日記') + countBy('趣味'),
+  categories: new Set(articles.map((a) => a.category)).size,
 };
 const categoryCounts = Object.fromEntries(
-    array__allCategory.map((c) => [c.category, countBy(c.category)])
+  array__allCategory.map((c) => [c.category, countBy(c.category)])
 );
 
 /* Period shown in the KV, derived from the article dates. */
 const oldest = articles[articles.length - 1];
 const newest = articles[0];
-const ym = (d) => {
-    const date = new Date(d);
-    return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1 };
-};
-const from = ym(oldest.date);
-const to = ym(newest.date);
+const from = yearMonthOf(oldest.date);
+const to = yearMonthOf(newest.date);
 const kicker =
-    `ZATTY'S BLOG — ${monthName(oldest.date).toUpperCase()} ${from.y} TO ` +
-    `${monthName(newest.date).toUpperCase()} ${to.y}`;
+  `ZATTY'S BLOG — ${monthName(oldest.date).toUpperCase()} ${from.y} TO ` +
+  `${monthName(newest.date).toUpperCase()} ${to.y}`;
 ---
 
 <!DOCTYPE html>
 <html lang="ja">
-    <head>
-        <MetaData
-            url={`${BASE_URL}/`}
-            title="zatty's Blog"
-            description="フロントエンドエンジニアの「zatty」が制作したAstro.jsベースのブログページです。旅と日常とコードの記録を並べています。"
-        />
-        <GoogleTagManeger id={GOOGLE_TAG_MANAGER} />
-        <RenewedFonts preconnect />
-        <script is:inline>
-            /* Apply the saved theme before first paint (no flash). */
-            (function () {
-                let saved = null;
-                try {
-                    saved = localStorage.getItem('zatty-blog-theme');
-                } catch (e) {}
-                const theme =
-                    saved ||
-                    (window.matchMedia('(prefers-color-scheme: dark)').matches
-                        ? 'dark'
-                        : 'light');
-                document.documentElement.setAttribute('data-theme', theme);
-            })();
-        </script>
-    </head>
-    <body>
-        <SiteHeader logoAlt="zatty's Blogのロゴ" logoWidth={182} logoHeight={66}>
-            <div
-                class="range"
-                aria-label={`記事の期間 ${from.y}年${from.m}月から${to.y}年${to.m}月`}
-            >
-                {from.y}.<b>{from.m}</b><span class="arr">⟶</span>{to.y}.<b
-                    >{to.m}</b
-                >
-            </div>
-        </SiteHeader>
+  <head>
+    <MetaData
+      url={`${BASE_URL}/`}
+      title="zatty's Blog"
+      description="フロントエンドエンジニアの「zatty」が制作したAstro.jsベースのブログページです。旅と日常とコードの記録を並べています。"
+    />
+    <GoogleTagManeger id={GOOGLE_TAG_MANAGER} />
+    <RenewedFonts preconnect />
+    <script is:inline>
+      /* Apply the saved theme before first paint (no flash). */
+      (function () {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('zatty-blog-theme');
+        } catch (e) {}
+        const theme =
+          saved ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <SiteHeader logoAlt="zatty's Blogのロゴ" logoWidth={182} logoHeight={66}>
+      <div
+        class="range"
+        aria-label={`記事の期間 ${from.y}年${from.m}月から${to.y}年${to.m}月`}
+      >
+        {from.y}.<b>{from.m}</b><span class="arr">⟶</span>{to.y}.<b>{to.m}</b>
+      </div>
+    </SiteHeader>
 
-        <SiteMenu variant="top" categoryCounts={categoryCounts}>
-            <p slot="theme" style="margin-top:26px">
-                <button class="theme-btn" id="themeBtn" type="button">
-                    ダークモードに切り替える
-                </button>
-            </p>
-        </SiteMenu>
+    <SiteMenu variant="top" categoryCounts={categoryCounts}>
+      <p slot="theme" style="margin-top:26px">
+        <button class="theme-btn" id="themeBtn" type="button">
+          ダークモードに切り替える
+        </button>
+      </p>
+    </SiteMenu>
 
-        <main>
-            <Hero kicker={kicker} total={total} counts={counts} />
-            <LatestArticles latest={latest} total={total} />
-            <About total={total} counts={counts} from={from} />
-            <SiteFooter
-                variant="big"
-                period={`${from.y}.${from.m} ⟶ ${to.y}.${to.m}`}
-            />
-        </main>
+    <main>
+      <Hero kicker={kicker} total={total} counts={counts} />
+      <LatestArticles latest={latest} total={total} />
+      <About total={total} counts={counts} from={from} />
+      <SiteFooter
+        variant="big"
+        period={`${from.y}.${from.m} ⟶ ${to.y}.${to.m}`}
+      />
+    </main>
 
-        <script>
-            import { initTopPage } from '../scripts/modules/topPage.js';
-            initTopPage();
-        </script>
-    </body>
+    <script>
+      import { initTopPage } from '../scripts/modules/topPage.js';
+      initTopPage();
+    </script>
+  </body>
 </html>

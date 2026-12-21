@@ -6,11 +6,10 @@
 import ArticleList from '../../../components/modules/ArticleList/ArticleList.astro';
 import { BASE_URL } from '../../../scripts/modules/baseURL.js';
 import { array__allArticleData } from '../../../scripts/api/microcms/microcmsBlog';
+import { sortNewestFirst } from '../../../scripts/modules/articles.js';
 
 export async function getStaticPaths({ paginate }) {
-  const sorted = [...array__allArticleData].sort(
-    (a, b) => new Date(b.date) - new Date(a.date)
-  );
+  const sorted = sortNewestFirst(array__allArticleData);
   return paginate(sorted, { pageSize: 10 });
 }
 

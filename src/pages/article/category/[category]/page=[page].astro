@@ -5,12 +5,11 @@
 import ArticleList from '../../../../components/modules/ArticleList/ArticleList.astro';
 import { BASE_URL } from '../../../../scripts/modules/baseURL.js';
 import { array__allArticleData } from '../../../../scripts/api/microcms/microcmsBlog.js';
+import { sortNewestFirst } from '../../../../scripts/modules/articles.js';
 import { array__allCategory } from '../../../../scripts/array__allCategory.js';
 
 export async function getStaticPaths({ paginate }) {
-  const sorted = [...array__allArticleData].sort(
-    (a, b) => new Date(b.date) - new Date(a.date)
-  );
+  const sorted = sortNewestFirst(array__allArticleData);
   return array__allCategory.flatMap((c) => {
     const filtered = sorted.filter((a) => a.category === c.category);
     if (filtered.length === 0) return [];

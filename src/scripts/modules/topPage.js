@@ -1,150 +1,137 @@
 /* Top page behavior (issue #44): theme toggle and scroll-linked
    entry reveal. MENU behavior lives in siteMenu.js. */
-export function initTopPage() {
-    const reduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-    ).matches;
 
-    /* theme (saved choice wins; the head script applied it already) */
-    const themeBtn = document.getElementById('themeBtn');
-    function syncThemeBtn() {
-      themeBtn.textContent =
-        document.documentElement.getAttribute('data-theme') === 'dark'
-          ? 'ライトモードに切り替える'
-          : 'ダークモードに切り替える';
+const THEME_KEY = 'zatty-blog-theme';
+
+export function initTopPage() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  /* Theme toggle. The saved choice was already applied before
+     first paint by the inline head script in index.astro. */
+  const themeBtn = document.getElementById('themeBtn');
+  const syncThemeBtn = () => {
+    themeBtn.textContent =
+      root.dataset.theme === 'dark'
+        ? 'ライトモードに切り替える'
+        : 'ダークモードに切り替える';
+  };
+  syncThemeBtn();
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (e) {
+      /* Storage may be unavailable; the toggle still applies. */
     }
     syncThemeBtn();
-    themeBtn.addEventListener('click', function () {
-      const next =
-        document.documentElement.getAttribute('data-theme') === 'dark'
-          ? 'light'
-          : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem('zatty-blog-theme', next);
-      } catch (e) {}
-      syncThemeBtn();
-    });
+  });
 
-    /* scroll-linked entry progress (--p) + one-time curtain reveal +
-       speech-bubble pop, from the approved prototype */
-    function clamp01(v) {
-      return v < 0 ? 0 : v > 1 ? 1 : v;
-    }
-    function updateEntries() {
-      const vh = window.innerHeight || document.documentElement.clientHeight;
-      document.querySelectorAll('.entry').forEach(function (sec) {
-        if (reduced) {
-          sec.style.setProperty('--p', '1');
-          return;
-        }
-        const wrap = sec.querySelector('.photo-wrap');
-        if (!wrap) return;
-        const r = wrap.getBoundingClientRect();
-        if (!r.height) return;
-        const raw = clamp01((vh * 1.02 - r.top) / (vh * 0.58));
-        const p = 1 - Math.pow(1 - raw, 3);
-        sec.style.setProperty('--p', p.toFixed(4));
-      });
-    }
-    let bubbleIo = null;
-    function observeBubbles() {
-      const bubbles = document.querySelectorAll('.catch-bubble:not(.in)');
-      if (!bubbles.length) return;
-      if (reduced || !('IntersectionObserver' in window)) {
-        bubbles.forEach(function (b) {
-          b.classList.add('in');
-        });
+  /* Scroll-linked entry progress (--p): each entry eases in as
+     its thumbnail rises through the viewport. */
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+  const updateEntries = () => {
+    const vh = window.innerHeight || root.clientHeight;
+    document.querySelectorAll('.entry').forEach((entry) => {
+      if (reduced) {
+        entry.style.setProperty('--p', '1');
         return;
       }
-      if (!bubbleIo) {
-        bubbleIo = new IntersectionObserver(
-          function (es) {
-            es.forEach(function (en) {
-              if (en.isIntersecting || en.boundingClientRect.bottom < 0) {
-                en.target.classList.add('in');
-                bubbleIo.unobserve(en.target);
-              }
-            });
-          },
-          { threshold: 0.35, rootMargin: '0px 0px -6% 0px' }
-        );
-      }
-      bubbles.forEach(function (b) {
-        bubbleIo.observe(b);
-      });
-    }
-    let aboutIo = null;
-    let revealIo = null;
-    function observeReveals() {
-      updateEntries();
-      observeBubbles();
-      const pending = document.querySelectorAll(
-        '.entry:not(.revealed) .photo-wrap'
-      );
-      if (reduced || !('IntersectionObserver' in window)) {
-        pending.forEach(function (w) {
-          const s = w.closest('.entry');
-          if (s) s.classList.add('revealed');
-        });
-      } else {
-        if (!revealIo) {
-          revealIo = new IntersectionObserver(
-            function (es) {
-              es.forEach(function (en) {
-                if (en.isIntersecting || en.boundingClientRect.bottom < 0) {
-                  const s = en.target.closest('.entry');
-                  if (s) s.classList.add('revealed');
-                  revealIo.unobserve(en.target);
-                }
-              });
-            },
-            { threshold: 0.15, rootMargin: '0px 0px -4% 0px' }
-          );
-        }
-        pending.forEach(function (w) {
-          revealIo.observe(w);
-        });
-      }
-      const about = document.querySelector('.about');
-      if (!about || about.classList.contains('inview')) return;
-      if (reduced || !('IntersectionObserver' in window)) {
-        about.classList.add('inview');
-        return;
-      }
-      if (!aboutIo) {
-        aboutIo = new IntersectionObserver(
-          function (es) {
-            es.forEach(function (en) {
-              if (en.isIntersecting || en.boundingClientRect.top < 0) {
-                en.target.classList.add('inview');
-                aboutIo.unobserve(en.target);
-              }
-            });
-          },
-          { threshold: 0.18 }
-        );
-      }
-      aboutIo.observe(about);
-    }
-    observeReveals();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        updateEntries();
-      });
-    }
-    let ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        ticking = false;
-        updateEntries();
-      });
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    window.addEventListener('orientationchange', function () {
-      setTimeout(onScroll, 60);
+      const wrap = entry.querySelector('.photo-wrap');
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      if (!rect.height) return;
+      const raw = clamp01((vh * 1.02 - rect.top) / (vh * 0.58));
+      const eased = 1 - Math.pow(1 - raw, 3);
+      entry.style.setProperty('--p', eased.toFixed(4));
     });
+  };
+
+  /* One-time reveals (curtain, speech bubble, ABOUT heading).
+     Elements already scrolled past count as revealed too, so a
+     mid-page reload never leaves them hidden. Without
+     IntersectionObserver or with reduced motion, reveal at once. */
+  const makeRevealer = ({
+    selector,
+    className,
+    options,
+    pastEdge,
+    targetOf,
+  }) => {
+    let observer = null;
+
+    return () => {
+      const pending = document.querySelectorAll(selector);
+      if (!pending.length) return;
+
+      const reveal = (el) =>
+        (targetOf ? targetOf(el) : el)?.classList.add(className);
+
+      if (reduced || !('IntersectionObserver' in window)) {
+        pending.forEach(reveal);
+        return;
+      }
+
+      observer ??= new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const past = entry.boundingClientRect[pastEdge] < 0;
+          if (!entry.isIntersecting && !past) return;
+          reveal(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, options);
+
+      pending.forEach((el) => observer.observe(el));
+    };
+  };
+
+  const revealBubbles = makeRevealer({
+    selector: '.catch-bubble:not(.in)',
+    className: 'in',
+    options: { threshold: 0.35, rootMargin: '0px 0px -6% 0px' },
+    pastEdge: 'bottom',
+  });
+
+  /* Observe the photo wrap, but the curtain state class lives
+     on its entry. */
+  const revealCurtains = makeRevealer({
+    selector: '.entry:not(.revealed) .photo-wrap',
+    className: 'revealed',
+    options: { threshold: 0.15, rootMargin: '0px 0px -4% 0px' },
+    pastEdge: 'bottom',
+    targetOf: (wrap) => wrap.closest('.entry'),
+  });
+
+  const revealAbout = makeRevealer({
+    selector: '.about:not(.inview)',
+    className: 'inview',
+    options: { threshold: 0.18 },
+    pastEdge: 'top',
+  });
+
+  const observeReveals = () => {
+    updateEntries();
+    revealBubbles();
+    revealCurtains();
+    revealAbout();
+  };
+  observeReveals();
+
+  document.fonts?.ready.then(updateEntries);
+
+  /* Throttle scroll work to one update per frame. */
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      updateEntries();
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('orientationchange', () => setTimeout(onScroll, 60));
 }

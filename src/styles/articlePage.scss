@@ -1,55 +1,66 @@
+/* Article page (issue #44): the original article design kept as-is
+   (key visual, category pill + date, speech-bubble h2), with the
+   background matched to the top / list pages (#f6f8f2 via --bg),
+   16:9 cover images, a one-row scrolling breadcrumb and the shared
+   renewed chrome from renewedChrome.scss. No TOC. */
 @import './renewedChrome.scss';
 
-body.articlePage{
-    background-color: #f6f8f2;
+$article-width: 680px;
+
+/* Centered article column: 90% wide on mobile, capped on desktop.
+   $full-width also stretches to 100% on desktop (title / info). */
+@mixin article-column($full-width: false) {
+    width: 90%;
+    margin: 0 auto;
+
+    @include responsive(md) {
+        @if $full-width {
+            width: 100%;
+        }
+        max-width: $article-width;
+    }
 }
 
-article{
+/* Uniform 16:9 cover crop for the key visual and body images. */
+@mixin cover-16x9 {
+    aspect-ratio: 16/9;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+article {
     padding-bottom: rem(72);
-    
-    #mainView{
+
+    #mainView {
         width: 100%;
         margin: 0 auto rem(24);
-        @include responsive(md){
-            max-width: 680px;
+
+        @include responsive(md) {
+            max-width: $article-width;
         }
-        
-        img{
-            aspect-ratio: 16/9;
-            width: 100%;
-            height: auto;
-            object-fit: cover;
+
+        img {
+            @include cover-16x9;
             max-height: 500px;
             cursor: zoom-in;
             border-radius: 0;
             margin: 0;
         }
 
-        .title{
-            width: 90%;
+        .title {
+            @include article-column(true);
             margin: rem(16) auto;
-            @include responsive(md){
-                width: 100%;
-                max-width: 680px;
-            }
         }
 
-        .info{
-            width: 90%;
-            margin: 0 auto;
+        .info {
+            @include article-column(true);
             display: flex;
             align-items: center;
             justify-content: space-between;
 
-            @include responsive(md){
-                width: 100%;
-                max-width: 680px;
-            }
-
-            .category{
-
-                a{
-                    display: inline-block;
+            .category {
+                a {
                     width: inherit;
                     font-size: rem(14);
                     cursor: pointer;
@@ -63,30 +74,21 @@ article{
                 }
             }
 
-            .date{
-                time{
+            .date {
+                time {
                     color: cl(cl-text);
                     display: flex;
                     justify-content: flex-end;
                     font-size: rem(14);
-                }    
+                }
             }
-    
-
         }
-
     }
 
-    #mainContent{
-        width: 90%;
-        margin: 0 auto;
-        
-        @include responsive(md){
-            max-width: 680px;
-        }
+    #mainContent {
+        @include article-column;
 
-        h2{
-
+        h2 {
             position: relative;
             padding: rem(4);
             outline: 2px solid cl(cl-title);
@@ -95,24 +97,26 @@ article{
             color: cl(cl-title);
             font-weight: bold;
             margin: rem(32) 0;
-            &::before{
+
+            &::before {
                 position: absolute;
                 top: calc(100% + 2px);
                 left: 20px;
                 height: 20px;
                 width: 15px;
-                background-color: #f6f8f2;
+                background-color: var(--bg);
                 border-right: 2px solid cl(cl-title);
-                content: "";
+                content: '';
             }
         }
 
-        h3{
+        h3 {
             padding-left: rem(16);
             border-left: 5px solid transparent;
             margin: rem(32) 0 0;
-            background: 
-                linear-gradient(to bottom, cl(cl-primary-dark) 50%, cl(cl-primary) 50%) left / 5px 100% no-repeat;
+            background: linear-gradient(to bottom, cl(cl-primary-dark) 50%, cl(cl-primary) 50%)
+                left / 5px 100% no-repeat;
+
             &::first-letter {
                 color: cl(cl-primary-dark);
             }
@@ -122,63 +126,55 @@ article{
             margin: rem(32) 0 rem(16);
         }
 
-        p{
+        p {
             font-size: rem(14);
             margin: rem(16) 0;
             line-height: 2;
-            @include responsive(lg){
-                font-size: rem(16);
-            }    
-        }
 
-        .image-wrapper{
-            display: grid;
-            grid-template-columns: repeat(1,1fr);
-            @include responsive(md){
-                gap: rem(16);
-                grid-template-columns: repeat(2,1fr);
+            @include responsive(lg) {
+                font-size: rem(16);
             }
         }
 
-        img{
-            aspect-ratio: 16/9;
-            width: 100%;
-            height: auto;
-            object-fit: cover;
+        .image-wrapper {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+
+            @include responsive(md) {
+                gap: rem(16);
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        img {
+            @include cover-16x9;
             border-radius: 5px;
             margin: rem(8) 0;
             cursor: zoom-in;
         }
 
-        figure{
+        figure {
             margin: rem(8) 0;
 
-            img{
-                aspect-ratio: 16/9;
-                width: 100%;
-                height: auto;
-                object-fit: cover;
-            }
-
-            figcaption{
+            figcaption {
                 margin-top: rem(4);
                 color: cl(cl-gray-text);
                 font-size: rem(12);
             }
         }
 
-        ul{
+        ul {
             margin: rem(16) 0;
             display: flex;
             flex-direction: column;
             gap: rem(8);
 
-            li{
+            li {
                 color: cl(cl-text);
                 display: flex;
                 font-size: rem(14);
 
-                &::before{
+                &::before {
                     content: '・';
                 }
             }
@@ -186,31 +182,21 @@ article{
     }
 }
 
-body.articlePage{
-    #breadcrumbList{
-        overflow-x: auto;
-        white-space: nowrap;
-        scrollbar-width: none;
-        &::-webkit-scrollbar{ display: none; }
-        ol{
-            flex-wrap: nowrap;
-            width: max-content;
-            max-width: none;
-            li{ flex: none; white-space: nowrap; }
-        }
-    }
-}
-
-.lightbox{
+/* ---------- lightbox (full uncropped image) ---------- */
+.lightbox {
     position: fixed;
     inset: 0;
     z-index: 200;
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(12,26,20,.92);
-    &.open{ display: flex; }
-    img{
+    background: rgba(12, 26, 20, 0.92);
+
+    &.open {
+        display: flex;
+    }
+
+    img {
         max-width: 94vw;
         max-height: 88vh;
         width: auto;
@@ -218,50 +204,120 @@ body.articlePage{
         object-fit: contain;
         border-radius: 8px;
     }
-    button{
+
+    button {
         position: absolute;
         width: 48px;
         height: 48px;
         border: 0;
         border-radius: 50%;
-        background: rgba(246,248,242,.14);
-        color: #f6f8f2;
+        background: rgba(246, 248, 242, 0.14);
+        color: var(--bg);
         font-size: 24px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
     }
-    .lightbox-close{ top: 16px; right: 16px; }
-    .lightbox-prev{ left: 12px; top: 50%; transform: translateY(-50%); }
-    .lightbox-next{ right: 12px; top: 50%; transform: translateY(-50%); }
-    .lightbox-count{
+
+    .lightbox-close {
+        top: 16px;
+        right: 16px;
+    }
+
+    .lightbox-prev {
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .lightbox-next {
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .lightbox-count {
         position: absolute;
         bottom: 18px;
         left: 50%;
         transform: translateX(-50%);
-        color: #f6f8f2;
+        color: var(--bg);
         font-size: 13px;
-        letter-spacing: .12em;
+        letter-spacing: 0.12em;
     }
 }
 
-/* ---------- renewed chrome (shared with top / article list) ---------- */
-body.articlePage{
+/* ---------- page frame + renewed chrome differences ---------- */
+body.articlePage {
+    background-color: var(--bg);
+    overflow-x: hidden;
+    overflow-x: clip;
+
     /* Article page keeps plain safe-area (no --bottom-padding). */
     --chrome-safe-bottom: env(safe-area-inset-bottom, 0px);
     --chrome-menu-search-max-width: 480px;
-    overflow-x:hidden; overflow-x:clip;
-    #breadcrumbList{ padding-top:118px; }
-    .foot-wrap{max-width:1360px;margin:0 auto;padding-left:6vw;padding-right:6vw}
-    .chip:hover{background:#f2f7f1;color:#2c5a47}
-    &:has(.lightbox.open) .menu-btn{visibility:hidden}
-    &.menu-open{overflow:hidden}
-    @media (max-width:720px){
-        #breadcrumbList{padding-top:96px}
-        .foot-wrap{padding-left:20px;padding-right:20px}
+
+    /* Breadcrumb: one row, horizontal scroll, hidden scrollbar. */
+    #breadcrumbList {
+        padding-top: 118px;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        ol {
+            flex-wrap: nowrap;
+            width: max-content;
+            max-width: none;
+
+            li {
+                flex: none;
+                white-space: nowrap;
+            }
+        }
     }
-    @media (prefers-reduced-motion:reduce){
-        .menu,.menu-btn,.menu-btn .bars .burger,.menu-btn .bars .cross{transition:none}
+
+    .foot-wrap {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding-left: 6vw;
+        padding-right: 6vw;
+    }
+
+    .chip:hover {
+        background: var(--on-deep);
+        color: var(--deep-fixed);
+    }
+
+    &:has(.lightbox.open) .menu-btn {
+        visibility: hidden;
+    }
+
+    &.menu-open {
+        overflow: hidden;
+    }
+
+    @media (max-width: 720px) {
+        #breadcrumbList {
+            padding-top: 96px;
+        }
+
+        .foot-wrap {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .menu,
+        .menu-btn,
+        .menu-btn .bars .burger,
+        .menu-btn .bars .cross {
+            transition: none;
+        }
     }
 }

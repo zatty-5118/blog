@@ -1,7 +1,15 @@
 ---
 /* Top page hero / KV (issue #44). */
 import { pad } from '../../../scripts/modules/articleDate.js';
+
 const { kicker, total, counts } = Astro.props;
+
+const stats = [
+  { value: total, label: 'ARTICLES 記事' },
+  { value: pad(counts.travel), label: 'TRAVEL 旅行' },
+  { value: pad(counts.frontend), label: 'FRONTEND 開発' },
+  { value: pad(counts.diaryHobby), label: 'DIARY & HOBBY 日記・趣味' },
+];
 ---
 
 <section class="hero" id="top">
@@ -10,20 +18,22 @@ const { kicker, total, counts } = Astro.props;
   <h1 aria-label="Trip, Code and Days">
     <span class="line"><span class="word">Trip</span></span>
     <span class="line"><span class="word">Code</span></span>
-    <span class="line"
-      ><span class="word"><span class="amp">&amp;</span>Days</span></span
-    >
+    <span class="line">
+      <span class="word"><span class="amp">&amp;</span>Days</span>
+    </span>
   </h1>
   <p class="hero-sub">
     ハワイや香港への旅、フロントエンド開発の記録、そして何気ない日常。{total}本の記事を並べました。スクロールして、一覧を歩いてみてください。
   </p>
   <div class="hero-meta">
-    <div><b>{total}</b><span>ARTICLES 記事</span></div>
-    <div><b>{pad(counts.travel)}</b><span>TRAVEL 旅行</span></div>
-    <div><b>{pad(counts.frontend)}</b><span>FRONTEND 開発</span></div>
-    <div>
-      <b>{pad(counts.diaryHobby)}</b><span>DIARY &amp; HOBBY 日記・趣味</span>
-    </div>
+    {
+      stats.map((stat) => (
+        <div>
+          <b>{stat.value}</b>
+          <span>{stat.label}</span>
+        </div>
+      ))
+    }
   </div>
   <svg
     class="hero-path"

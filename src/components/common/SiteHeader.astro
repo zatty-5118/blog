@@ -8,31 +8,31 @@ import logo from '../../../public/images/header/header_blog_logo_green.svg';
 import { BASE_URL } from '../../scripts/modules/baseURL.js';
 
 const {
-    current = null,
-    nav = false,
-    logoAlt = "zatty's Blog",
-    logoWidth = 728,
-    logoHeight = 264,
+  current = null,
+  nav = false,
+  logoAlt = "zatty's Blog",
+  logoWidth = 728,
+  logoHeight = 264,
 } = Astro.props;
 ---
 
 <header class="site-head">
-    <a class="logo" href={`${BASE_URL}/`} aria-label="zatty's Blog トップへ">
-        <Image src={logo} alt={logoAlt} width={logoWidth} height={logoHeight} />
-    </a>
-    {
-        nav ? (
-            <div class="head-nav">
-                <a href={`${BASE_URL}/`}>TOP</a>
-                <a
-                    href={`${BASE_URL}/article/list/page=1`}
-                    aria-current={current === 'articles' ? 'page' : undefined}
-                >
-                    ARTICLES
-                </a>
-            </div>
-        ) : (
-            <slot />
-        )
-    }
+  <a class="logo" href={`${BASE_URL}/`} aria-label="zatty's Blog トップへ">
+    <Image src={logo} alt={logoAlt} width={logoWidth} height={logoHeight} />
+  </a>
+  {
+    nav ? (
+      <div class="head-nav">
+        <a href={`${BASE_URL}/`}>TOP</a>
+        <a
+          href={`${BASE_URL}/article/list/page=1`}
+          aria-current={current === 'articles' ? 'page' : undefined}
+        >
+          ARTICLES
+        </a>
+      </div>
+    ) : (
+      <slot />
+    )
+  }
 </header>
