@@ -250,7 +250,7 @@ body.articlePage{
     --mint:#dcebe0; --dot:#9db8a6; --ease:cubic-bezier(.22,1,.36,1);
     overflow-x:hidden; overflow-x:clip;
     #breadcrumbList{ padding-top:118px; }
-    .site-head{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 28px;pointer-events:none}
+    .site-head{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 28px;pointer-events:none;background:transparent;border-bottom:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
     .site-head>*{pointer-events:auto}
     .logo{display:block;padding:8px 14px;line-height:0;min-height:44px}
     .logo img{width:124px;height:auto}
