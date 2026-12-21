@@ -1,121 +1,280 @@
-.newArticle{
-    padding: rem(32) 0;
-    background-color: cl(cl-primary-light);
-    
-    h2{
-        margin-bottom: rem(16);
-        font-weight: 700;
-    }
+/* Top page (issue #44): transplanted from the approved prototype
+   「zatty's Blog 旅と仕事と風案」. Values are kept verbatim so the
+   rendered design matches the prototype; only list/article-view
+   rules were dropped because those pages are out of scope. */
 
-    .link{
-        margin-top: rem(32);
-        display: flex;
-        justify-content: center;
+:root{
+  color-scheme:light;
+  --bg:#f6f8f2; --ink:#173028; --ink-soft:#3d5a4e; --faint:#b7c6ba;
+  --sage:#8ab19e; --deep:#2c5a47; --mint:#dcebe0; --line:#cfddd2;
+  --back-travel:#c9dfcd; --back-frontend:#9dbfab; --back-diary:#e2ecdd; --back-hobby:#b5d0bd;
+  --curtain:#a7c4b2; --vdate:#1f4d39; --bubble-bg:#e2efe3; --bubble-ink:#1f4d39; --bubble-line:#c9ddcc;
+  --card:#ffffff; --code-bg:#12271f; --code-ink:#d9ecdd;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --thumb-r:24px; --thumb-r-sm:16px; --back-offset:52px;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0c1a14; --ink:#e9f3eb; --ink-soft:#b9d2c0; --faint:#33503f;
+  --sage:#8ab19e; --deep:#a9cbb5; --mint:#173327; --line:#24402f;
+  --back-travel:#1d3d2c; --back-frontend:#2c5a47; --back-diary:#16301f; --back-hobby:#234634;
+  --curtain:#1e3d2e; --vdate:#5ea37f; --bubble-bg:#173327; --bubble-ink:#d6ead9; --bubble-line:#2a4d38;
+  --card:#10241a; --code-bg:#08130d; --code-ink:#d9ecdd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;overflow-x:hidden;overflow-x:clip;transition:background .5s var(--ease),color .5s var(--ease)}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px;border-radius:4px}
+.en{font-family:"Archivo","Zen Kaku Gothic New",sans-serif}
 
-        a{
-            border-radius: 50px;
-            padding: rem(8);
-            color: cl(cl-base);
-            background-color: cl(cl-primary-dark);
-            max-width: 150px;
-            text-align: center;
-            font-size: rem(14);
-            // box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5647058824);
-        }
-    }
+/* ---------- fixed chrome ---------- */
+.site-head{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:flex-start;padding:22px 28px;pointer-events:none}
+/* Existing blog header logo (white artwork, as on the live blog's sage
+   header bar) presented on the same sage so it stays readable in light
+   and dark mode and over photos while scrolling. */
+.logo{pointer-events:auto;display:block;background:#8ab19e;border-radius:14px;padding:8px 14px;line-height:0;min-height:44px;box-shadow:0 6px 20px rgba(23,48,40,.18)}
+.logo img{width:124px;height:auto}
+.range{font-family:"Archivo",sans-serif;font-weight:700;font-size:17px;letter-spacing:.04em;padding-top:4px;white-space:nowrap}
+.range b{font-size:34px;font-weight:800}
+.range .arr{display:inline-block;transform:translateY(-2px);margin:0 2px;color:var(--deep)}
+.menu-btn{position:fixed;right:26px;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;width:84px;height:84px;border-radius:50%;background:var(--deep);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 14px 34px rgba(23,48,40,.28);transition:transform .45s var(--ease),background .3s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html[data-theme="dark"] .menu-btn{background:var(--sage);color:#0c1a14}
+@media (hover:hover) and (pointer:fine){.menu-btn:hover{transform:scale(1.07) rotate(-3deg)}}
+.menu-btn .bars{display:block;width:30px;height:22px;line-height:0}
+.menu-btn .bars svg{display:block;width:30px;height:22px;overflow:visible}
+.menu-btn .bars line{stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.menu-btn .bars g{transform-box:fill-box;transform-origin:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.menu-btn small{font-family:"Archivo",sans-serif;font-size:11px;font-weight:800;letter-spacing:.18em}
+/* Icon is one SVG with two separate groups: the hamburger (3 lines) and
+   the × (2 diagonals only). The hidden group is removed with visibility,
+   not opacity alone — fading the middle bar out by opacity while the
+   outer bars transformed left its two ends behind as white dots on iOS
+   during the overlay's clip-path animation. Open state therefore paints
+   exactly two diagonal strokes and nothing else.
+   State is derived from the same open state that drives the overlay:
+   body.menu-open and aria-expanded are written together by setMenu(). */
+.menu-btn .bars .burger{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .35s var(--ease),visibility 0s}
+.menu-btn .bars .cross{opacity:0;visibility:hidden;transform:rotate(-90deg) scale(.55);transition:opacity .2s ease,transform .35s var(--ease),visibility 0s linear .35s}
+body.menu-open .menu-btn .bars .burger,.menu-btn[aria-expanded="true"] .bars .burger{opacity:0;visibility:hidden;transform:rotate(90deg) scale(.55);transition:opacity .2s ease,transform .35s var(--ease),visibility 0s linear .35s}
+body.menu-open .menu-btn .bars .cross,.menu-btn[aria-expanded="true"] .bars .cross{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .35s var(--ease),visibility 0s}
+
+/* ---------- menu overlay ---------- */
+.menu{position:fixed;inset:0;z-index:80;background:var(--deep);color:#f2f7f1;clip-path:circle(0px at calc(100% - 68px) calc(100% - 68px));visibility:hidden;transition:clip-path .75s var(--ease),visibility 0s .75s;overflow-y:auto;overflow-x:hidden;overflow-x:clip;overscroll-behavior:contain}
+html[data-theme="dark"] .menu{background:#122b1f}
+body.menu-open .menu{clip-path:circle(150% at calc(100% - 68px) calc(100% - 68px));visibility:visible;transition:clip-path .75s var(--ease)}
+.menu-inner{width:100%;max-width:1100px;margin:0 auto;padding:120px 28px 140px}
+.menu nav{display:flex;flex-direction:column;gap:6px}
+.menu nav a{text-align:left;font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(28px,4.6vw,48px);line-height:1.15;letter-spacing:-.01em;color:#f2f7f1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;width:100%;max-width:100%;min-width:0;min-height:52px;transition:transform .4s var(--ease),color .3s}
+.menu nav a small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;font-weight:700;letter-spacing:.3em;color:var(--sage);white-space:nowrap}
+.menu nav a:hover{transform:translateX(8px);color:#cfe6d4}
+.menu-tools{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.menu-tools>*{min-width:0}
+.menu-tools h3{font-size:13px;letter-spacing:.34em;color:var(--sage);margin-bottom:16px}
+.menu-search{display:flex;align-items:center;gap:12px;border-bottom:2px solid rgba(242,247,241,.5);padding-bottom:10px}
+.menu-search input{flex:1;background:none;border:0;color:#fff;font-size:20px;font-family:inherit;min-height:44px;outline:none;min-width:0}
+.menu-search input::placeholder{color:rgba(242,247,241,.55)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{text-decoration:none;display:inline-flex;align-items:center;max-width:100%;min-height:44px;padding:10px 18px;border:1.5px solid rgba(242,247,241,.55);border-radius:999px;font-weight:700;color:#f2f7f1;transition:background .3s,color .3s,transform .3s var(--ease)}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed="true"]{background:#f2f7f1;color:#2c5a47}
+.theme-btn{min-height:44px;padding:10px 20px;border:1.5px solid rgba(242,247,241,.55);border-radius:999px;font-weight:700;color:#f2f7f1}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;position:relative;display:flex;flex-direction:column;justify-content:center;padding:130px 6vw 90px;overflow:hidden}
+.hero .vtext{position:absolute;right:5vw;top:16vh;writing-mode:vertical-rl;font-weight:900;font-size:clamp(20px,2.6vw,34px);letter-spacing:.42em;color:var(--ink)}
+.hero .vtext em{font-style:normal;color:var(--deep)}
+.hero-kicker{font-family:"Archivo",sans-serif;font-weight:700;letter-spacing:.32em;font-size:13px;color:var(--ink-soft);margin-bottom:2.5vh}
+.hero h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(72px,12.4vw,205px);line-height:.92;letter-spacing:-.025em;text-transform:uppercase}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.04em;margin-bottom:-.04em}
+.hero h1 .word{display:inline-block;transform:translateY(112%);animation:rise 1.05s var(--ease) forwards}
+.hero h1 .line:nth-child(2) .word{animation-delay:.08s;margin-left:.55em;color:var(--deep)}
+.hero h1 .line:nth-child(3) .word{animation-delay:.28s}
+.hero h1 .amp{font-size:.42em;vertical-align:.55em;color:var(--sage);margin-right:.12em}
+@keyframes rise{to{transform:translateY(0)}}
+.hero-sub{margin-top:4vh;max-width:520px;font-size:16px;line-height:2;font-weight:500;color:var(--ink-soft);opacity:0;animation:fadein 1s var(--ease) .65s forwards}
+.hero-meta{margin-top:4.5vh;display:flex;flex-wrap:wrap;gap:14px 44px;opacity:0;animation:fadein 1s var(--ease) .85s forwards}
+.hero-meta div b{font-family:"Archivo",sans-serif;font-size:40px;font-weight:900;display:block;line-height:1;color:var(--ink)}
+.hero-meta div span{font-size:12px;font-weight:700;letter-spacing:.26em;color:var(--ink-soft)}
+@keyframes fadein{to{opacity:1}}
+.hero-path{position:absolute;left:0;right:0;bottom:0;width:100%;height:19vh;pointer-events:none}
+.hero-path path{stroke:var(--sage);fill:none;stroke-width:2;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.2s var(--ease) .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- entries: title, thumbnail, category tag, number, vertical date ---------- */
+.entry{--p:0;position:relative;padding:7vh max(6vw,68px) 9vh;display:flex;flex-direction:column;justify-content:center}
+.entry-head{display:flex;flex-direction:column;align-items:flex-start;gap:16px;position:relative;z-index:3;opacity:calc(.35 + var(--p)*.65);transform:translateY(calc((1 - var(--p))*28px))}
+.entry-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.entry.flip .entry-meta{flex-direction:row-reverse}
+.entry-num{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(24px,2.4vw,32px);line-height:1;color:var(--sage);letter-spacing:.02em;white-space:nowrap}
+.entry-num small{font-size:.52em;font-weight:700;color:var(--ink-soft);margin-right:2px}
+.entry-num .num-total{font-size:.52em;font-weight:700;color:var(--ink-soft)}
+/* vertical date on the screen edge, alternating sides with .flip;
+   the entry's horizontal padding reserves the rail so it never
+   overlaps title, thumbnail, tag or arrow. Both sides read
+   top-to-bottom so the month name sits at the top (the left side
+   was rotated 180deg from its former bottom-to-top reading). */
+.entry .vdate{position:absolute;top:50%;left:3px;z-index:1;writing-mode:vertical-rl;transform:translateY(-50%);font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(24px,2.6vw,38px);letter-spacing:.04em;line-height:1;color:var(--vdate);white-space:nowrap;opacity:calc(.15 + var(--p)*.85);pointer-events:none}
+.entry.flip .vdate{left:auto;right:3px;transform:translateY(-50%)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.cat-tag{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 16px;border-radius:999px;background:var(--mint);color:var(--deep);font-size:13.5px;font-weight:900;letter-spacing:.14em;white-space:nowrap}
+.cat-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sage);flex:none}
+.entry[data-cat="frontend"] .cat-tag{background:var(--back-frontend);color:#173028}
+.entry[data-cat="diary"] .cat-tag{background:var(--back-diary)}
+.entry[data-cat="hobby"] .cat-tag{background:var(--back-hobby)}
+html[data-theme="dark"] .entry[data-cat="frontend"] .cat-tag{color:#e9f3eb}
+.entry .title{display:block;text-decoration:none;font-size:clamp(18px,2vw,25px);font-weight:900;line-height:1.5;max-width:760px;text-align:left;min-height:44px;line-break:strict;text-wrap:balance;overflow-wrap:anywhere;color:color-mix(in srgb,var(--ink) calc(var(--p)*100%),var(--faint))}
+.entry .title:hover{color:var(--deep)}
+.entry-foot{display:flex;align-items:center;margin-top:4.5vh;width:100%}
+.entry.flip .entry-foot{flex-direction:row-reverse}
+.entry .photo-wrap{position:relative;flex:1 1 auto;min-width:0;max-width:1020px;z-index:2}
+.entry .photo-wrap .back{position:absolute;inset:0;border-radius:var(--thumb-r);opacity:var(--p);transform:translate(calc(var(--p)*var(--back-offset)),calc(var(--p)*var(--back-offset)))}
+.entry.flip .photo-wrap .back{transform:translate(calc(var(--p)*var(--back-offset)*-1),calc(var(--p)*var(--back-offset)))}
+.entry[data-cat="travel"] .back{background:var(--back-travel)}
+.entry[data-cat="frontend"] .back{background:var(--back-frontend)}
+.entry[data-cat="diary"] .back{background:var(--back-diary)}
+.entry[data-cat="hobby"] .back{background:var(--back-hobby)}
+/* uniform 16:9 thumbnail frame everywhere, full-bleed cover crop with no
+   letterbox margins; per-article object-position (THUMB_POS) keeps baked-in
+   text, logos and subjects inside the crop */
+.entry .photo{position:relative;display:block;overflow:hidden;border-radius:var(--thumb-r);width:100%;aspect-ratio:16/9;padding:0;text-align:left}
+.entry .photo img{width:100%;height:100%;object-fit:cover;border-radius:var(--thumb-r);transform:scale(1.15) translateY(3%);transition:transform 1.5s var(--ease) .05s,filter .5s var(--ease);will-change:transform}
+/* curtain reveal, like the original: a sage curtain lifts upward once
+   when the thumbnail scrolls into view, image settles from a slight zoom */
+.entry .photo .curtain{position:absolute;inset:0;z-index:2;background:var(--curtain);border-radius:var(--thumb-r);transform:translateY(0);transition:transform 1.1s var(--ease);pointer-events:none;will-change:transform}
+.entry.revealed .photo .curtain,.entry:focus-within .photo .curtain{transform:translateY(-101%)}
+.entry.revealed .photo img,.entry:focus-within .photo img{transform:scale(1) translateY(0)}
+.entry .photo:hover img{filter:brightness(.94) saturate(1.05)}
+/* small arrow overlaid on the thumbnail, fixed bottom-right; 44px hit area, 32px disc */
+.entry .arrow{position:absolute;right:14px;bottom:14px;z-index:5;width:44px;height:44px;opacity:calc(.2 + var(--p)*.8);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.entry .arrow:focus-visible{opacity:1}
+.entry .arrow::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#2c5a47;box-shadow:0 6px 18px rgba(12,26,20,.35);transition:background .35s,transform .45s var(--ease)}
+.entry .arrow svg{position:relative;width:18px;height:18px;transition:transform .45s var(--ease)}
+.entry .arrow:hover::before{background:#173028;transform:scale(1.12)}
+.entry .arrow:hover svg{transform:translateX(2px)}
+.entry:not(.flip) .photo-wrap{margin-left:auto}
+.entry.flip{align-items:flex-end;text-align:right}
+.entry.flip .entry-head{align-items:flex-end;text-align:right}
+.entry.flip .title{text-align:right}
+.entry.flip .photo-wrap{margin-right:auto}
+.entry[hidden]{display:none}
+
+/* ---------- views / latest ---------- */
+.latest-head{padding:10vh 6vw 0;position:relative}
+.latest-head h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(36px,4.6vw,62px);letter-spacing:-.01em;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+.latest-head h2 small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:16px;font-weight:900;letter-spacing:.3em;color:var(--ink-soft)}
+/* Small, understated speech-bubble catchphrase under a section heading:
+   pale mint tint with deep green text (muted dark mint in dark mode) and
+   a small tail pointing up at the heading. It pops in once, gently
+   (ぴょこっと: slight overshoot + rise from the tail) when scrolled
+   into view; .in is added by observeBubbles(). */
+.catch-bubble{position:relative;display:block;width:fit-content;max-width:100%;margin-top:18px;padding:7px 14px;border:1px solid var(--bubble-line);border-radius:999px;background:var(--bubble-bg);color:var(--bubble-ink);font-size:clamp(12.5px,1.25vw,14px);font-weight:700;letter-spacing:.04em;line-height:1.5;opacity:0;transform:translateY(8px) scale(.92);transform-origin:30px 0;will-change:transform,opacity}
+.catch-bubble::before{content:"";position:absolute;top:-5px;left:25px;width:9px;height:9px;background:var(--bubble-bg);border-top:1px solid var(--bubble-line);border-left:1px solid var(--bubble-line);border-radius:2px;transform:rotate(45deg)}
+.catch-bubble.in{animation:pyoko .55s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes pyoko{0%{opacity:0;transform:translateY(8px) scale(.92)}60%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.about .catch-bubble{margin-top:20px;color:var(--bubble-ink);font-size:clamp(12.5px,1.25vw,14px);font-weight:700;line-height:1.5;max-width:100%}
+.view-all-wrap{padding:2vh 6vw 4vh;display:flex;justify-content:center}
+.view-all{text-decoration:none;min-height:64px;display:inline-flex;align-items:center;gap:18px;padding:16px 42px;border:2.5px solid var(--ink);border-radius:999px;font-weight:900;font-size:clamp(18px,2.2vw,24px);transition:background .35s,color .35s,transform .45s var(--ease)}
+.view-all:hover{background:var(--ink);color:var(--bg);transform:translateY(-3px)}
+
+/* ---------- about / footer ---------- */
+.about{padding:16vh 6vw 12vh;position:relative}
+.about h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(36px,4.6vw,62px);line-height:.95;letter-spacing:-.02em;color:var(--faint);transition:color .9s var(--ease)}
+.about.inview h2{color:var(--ink)}
+.about h2 small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:16px;font-weight:900;letter-spacing:.3em;color:var(--ink-soft);margin-left:18px}
+.about-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:6vw;margin-top:6vh;align-items:start}
+.about p{font-size:16.5px;line-height:2.1;font-weight:500;color:var(--ink-soft);max-width:620px}
+.about p b{color:var(--ink)}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:34px 20px}
+.about-stats div b{font-family:"Archivo",sans-serif;font-size:clamp(44px,5vw,72px);font-weight:900;line-height:1;display:block}
+.about-stats div span{font-size:12.5px;font-weight:700;letter-spacing:.24em;color:var(--ink-soft)}
+.about-links{margin-top:7vh;display:flex;flex-wrap:wrap;gap:16px}
+.about-links a{min-height:48px;display:inline-flex;align-items:center;gap:10px;padding:12px 26px;border:2px solid var(--ink);border-radius:999px;font-weight:900;text-decoration:none;transition:background .35s,color .35s,transform .4s var(--ease)}
+.about-links a:hover{background:var(--ink);color:var(--bg);transform:translateY(-3px)}
+footer{padding:8vh 6vw calc(130px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1.5px solid var(--line);overflow:hidden}
+footer .foot-word{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(52px,11.5vw,180px);line-height:1;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:2px var(--sage);white-space:nowrap;transition:color .6s}
+footer .foot-word:hover{color:var(--mint)}
+footer .foot-row{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;margin-top:5vh;font-size:13.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.08em}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+
+/* ---------- polish additions ---------- */
+::selection{background:var(--deep);color:#fff}
+html[data-theme="dark"] ::selection{background:var(--sage);color:#0c1a14}
+.hero h1,.hero-sub,.hero-meta,.hero-kicker{position:relative;z-index:3}
+body.menu-open .menu nav a,body.menu-open .menu-tools{animation:menuin .45s var(--ease) both}
+body.menu-open .menu nav a:nth-child(2){animation-delay:.04s}
+body.menu-open .menu nav a:nth-child(3){animation-delay:.08s}
+body.menu-open .menu-tools{animation-delay:.12s}
+@keyframes menuin{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.about-profile{display:flex;flex-direction:column;gap:26px;align-items:center}
+.about-profile img{width:112px;height:112px;border-radius:50%;object-fit:cover;flex:none;margin-inline:auto;box-shadow:0 0 0 6px var(--mint)}
+.about-facts{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 36px;max-width:980px}
+.about-facts h3{font-family:"Archivo",sans-serif;font-size:12px;font-weight:800;letter-spacing:.3em;color:var(--deep);margin-bottom:10px}
+.about-facts p,.about-facts li{font-size:14.5px;line-height:1.9;color:var(--ink-soft);font-weight:500}
+.about-facts ul{list-style:none}
+.about-facts li::before{content:"— ";color:var(--sage)}
+footer .foot-nav{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:4vh}
+footer .foot-nav a{min-height:44px;font-weight:900;letter-spacing:.1em;color:var(--ink-soft);position:relative;padding:6px 2px}
+footer .foot-nav a:hover{color:var(--ink)}
+@keyframes pagein{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@media (max-width:820px){
+  .about-profile{gap:20px}
+  .hero-meta{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .menu-btn .bars .burger,.menu-btn .bars .cross{transition:none!important}
 }
 
-.searchArticle{
-    padding: rem(32) 0;
+@media (max-width:820px){
+  :root{--thumb-r:18px;--thumb-r-sm:12px;--back-offset:26px}
+  .site-head{padding:16px 18px}
+  .logo{padding:6px 10px;border-radius:11px}
+  .logo img{width:100px}
+  .range{font-size:11px}.range b{font-size:19px}
+  .menu-btn{width:72px;height:72px;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .menu-tools{grid-template-columns:1fr;gap:34px}
+  .menu-inner{padding:104px 20px 130px}
+  .menu nav a{font-size:clamp(25px,7.2vw,34px)}
+  .menu nav a small{font-size:12px}
+  .hero{padding:110px 20px 80px}
+  .hero .vtext{right:14px;top:13vh;font-size:18px}
+  .hero h1{font-size:clamp(60px,17vw,100px)}
+  .hero-sub{font-size:15px;max-width:82%}
+  .entry{padding:6vh 20px 8vh 52px;min-height:0}
+  .entry.flip{padding-left:20px;padding-right:52px}
+  .entry.flip .entry-meta{flex-direction:row}
+  .entry .vdate{left:3px;font-size:19px}
+  .entry.flip .vdate{left:auto;right:3px}
+  .entry-num{font-size:24px}
+  .entry-meta{gap:14px}
+  .latest-head{padding:8vh 20px 0}
+  .catch-bubble{margin-top:16px;padding:6px 12px;font-size:12.5px}
+  .about .catch-bubble{margin-top:18px}
+  .view-all-wrap{padding:1vh 20px 3vh}
+  .entry .title{display:block;text-decoration:none;font-size:clamp(17px,4.6vw,19px)}
+  .entry-head{gap:14px}
+  .entry.flip{align-items:stretch;text-align:left}
+  .entry.flip .entry-head{align-items:flex-start;text-align:left}
+  .entry.flip .title{text-align:left}
+  .entry-foot{flex-direction:column;align-items:stretch;gap:24px;margin-top:4vh}
+  .entry.flip .entry-foot{flex-direction:column}
+  .entry .photo-wrap{width:calc(100% - 26px);max-width:none;flex:none}
+  .entry:not(.flip) .photo-wrap{margin-left:0;margin-right:26px}
+  .entry.flip .photo-wrap{margin-left:26px;margin-right:0}
+  .entry .arrow{right:10px;bottom:10px}
+  .about{padding:12vh 20px 9vh}
+  .about-grid{grid-template-columns:1fr;gap:44px}
+  footer{padding-left:20px;padding-right:20px}
+  .related{padding:8vh 20px 12vh}
 }
-
-.categoryList{
-    padding: rem(32) 0;
-
-    h2{
-        margin-bottom: rem(16);
-    }
-
-    ul{
-        display: flex;
-        flex-wrap: wrap;
-        gap: rem(16);
-
-        li{
-            a{
-                text-decoration: underline;
-                font-weight: 700;
-                color: cl(cl-primary-dark);
-            }
-        }
-    }
-}
-
-.newsList{
-    padding: rem(32) 0 rem(88);
-    background-color: cl(cl-base-bg);
-
-    h2{
-        margin-bottom: rem(16);
-    }
-
-    ul{
-        display: grid;
-        grid-template-columns: repeat(1,1fr);
-        gap: rem(8);
-        background-color: cl(cl-base);
-        border-radius: 5px;
-        padding: 1rem;
-        max-height: 250px;
-        overflow-y: auto;
-
-
-        li{
-            display: flex;
-            flex-direction: column;
-            border-bottom: 1px solid cl(cl-gray-border);
-            padding-bottom: rem(8);
-
-            p{
-                font-size: rem(14);
-            }
-
-            .head{
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: rem(8);
-
-                .date{
-                    time{
-                        color: cl(cl-gray-text);
-                    }
-                }
-
-                .category{
-                    width: 60px;
-                    p{
-                        color: cl(cl-base);
-                        border-radius: 5px;
-                        font-size: 12px;
-                        text-align: center;
-                    }
-
-                    .portfolio{
-                        background-color: cl(cl-brand-portfolio);
-                    }
-
-                    .blog{
-                        background-color: cl(cl-primary-dark);
-                    }
-
-                    .storybook{
-                        background-color: cl(cl-brand-sb);
-                    }
-                }
-
-            }
-        }
-    }
-
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .hero h1 .word{transform:none;opacity:1}
+  .entry{--p:1!important}
+  .entry .photo .curtain{display:none}
+  .entry-head,.hero-sub,.hero-meta{opacity:1;transform:none}
+  .catch-bubble{opacity:1;transform:none;animation:none}
+  .entry .title,.about h2{color:var(--ink)}
 }

@@ -1,107 +1,573 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ArticleCard from '../components/modules/Card/ArticleCard';
-import SearchForm from '../components/modules/Search/SearchForm.jsx';
+/* Top page renewal (issue #44).
+   Design source of truth: the approved prototype
+   「zatty's Blog 旅と仕事と風案」. Markup, CSS values and motion are
+   transplanted nearly verbatim; only the data source (microCMS via the
+   existing microcmsBlog.js) and link targets (existing article/list/
+   category/search pages) are wired to the real blog. This page does
+   not use the shared Layout, so other pages keep their current chrome. */
+import MetaData from '../components/common/MetaData.astro';
+import GoogleTagManeger from '../components/common/GoogleTagManeger.astro';
+import { Image } from 'astro:assets';
+import logo from '../../public/images/header/header_blog_logo.svg';
 import { BASE_URL } from '../scripts/modules/baseURL.js';
-import { array__allArticleData } from "../scripts/api/microcms/microcmsBlog.js"
+import { array__allArticleData } from '../scripts/api/microcms/microcmsBlog.js';
 import { array__allCategory } from '../scripts/array__allCategory.js';
-import { array__allNewsData } from '../scripts/api/notion/notionNews.js';
-import { Picture } from 'astro-imagetools/components';
 import '../styles/topPage.scss';
 
-const pubYears = Array.from(
-new Set(
-	array__allArticleData
-		.map(item => item.date?.slice(0, 4).toString())
-		.filter(Boolean)
-)).sort(); 
+const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
 
-const hierarchies = [];
+const pad = (n) => String(n).padStart(2, '0');
 
-const lists = [];
+/* Newest first, regardless of the order the API returns. */
+const articles = [...array__allArticleData].sort(
+  (a, b) => new Date(b.date) - new Date(a.date)
+);
+const total = articles.length;
+const latest = articles.slice(0, 6);
 
-const boolArticlePage = false;
+const categorySlug = (name) =>
+  array__allCategory.find((c) => c.category === name)?.categorySlug ?? 'diary';
+const countBy = (name) => articles.filter((a) => a.category === name).length;
+const counts = {
+  travel: countBy('旅行'),
+  frontend: countBy('フロントエンド'),
+  diaryHobby: countBy('日記') + countBy('趣味'),
+  categories: new Set(articles.map((a) => a.category)).size,
+};
+
+/* Period shown in the KV, derived from the article dates. */
+const oldest = articles[articles.length - 1];
+const newest = articles[0];
+const ym = (d) => {
+  const date = new Date(d);
+  return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1 };
+};
+const from = ym(oldest.date);
+const to = ym(newest.date);
+const monthName = (d) =>
+  new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(
+    new Date(d)
+  );
+const kicker =
+  `ZATTY'S BLOG — ${monthName(oldest.date).toUpperCase()} ${from.y} TO ` +
+  `${monthName(newest.date).toUpperCase()} ${to.y}`;
+
+/* Vertical date label: the English month is auto-converted from the
+   article date value (e.g. 2026-12-03 -> "December 2026 — 12.03"). */
+const vdateLabel = (d) => {
+  const date = new Date(d);
+  return (
+    `${monthName(d)} ${date.getUTCFullYear()} — ` +
+    `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())}`
+  );
+};
+const vdateAria = (d) => {
+  const date = new Date(d);
+  return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
+};
 ---
 
-<Layout
-	url=`${BASE_URL}/`
-	title="zatty's Blog"
-	description="フロントエンドエンジニアの「zatty」が制作したAstro.jsベースのブログページです。ブログ記事はnotionで記述し、APIを使って表示させています。シンプルで見やすいデザインにしました。"
-	hierarchies={hierarchies}
-	lists={lists}
-	articlePage={boolArticlePage}
->
-	<main>
-		<section class="mainView">
-			<div class="mainView_image">
-				<Picture
-					src="/public/images/mainView/mainView_sp.jpg"
-					alt="zatty's Blog トップ画像"
-					loading="null"
-					decoding="null"
-					placeholder="none"
-					artDirectives={[
-						{
-							media: '(min-width: 768px)',
-							src: '/public/images/mainView/mainView_pc.jpg',
-						},
-					]}
-			  	/>	  
-			</div>
-		</section>
-		<section class="newArticle">
-			<div class="inner">
-				<h2>新着記事</h2>
-				<ArticleCard articles={array__allArticleData.slice(0, 6)} cardType="shadow" client:load/>
-				<div class="link">
-					<a href=`${BASE_URL}/article/list/page=1`>もっと見る</a>
-				</div>
-			</div>
-		</section>
-		<section class="searchArticle">
-			<div class="inner">
-				<h2>記事を検索</h2>
-				<SearchForm years={pubYears} client:load/>
-			</div>
-		</section>
-		<section class="categoryList">
-			<div class="inner">
-				<h2>カテゴリー</h2>
-				<div>
-					<ul>
-						{array__allCategory.map((value) =>
-							<li class={value.categorySlug}>
-								<a href={`${BASE_URL}/article/category/${value.categorySlug}/page=1`}>{value.category}</a>
-							</li>
-						)}
-					</ul>
-				</div>	
-			</div>
-		</section>	
-		<section class="newsList">
-			<div class="inner">
-				<h2>お知らせ</h2>
-				<ul>
-					{array__allNewsData.map((news) =>
-						<li>
-							<div class="head">
-								<div class="date">
-									<time datetime={news.date}>{`${new Date(news.date).getFullYear()}/${('0'+(new Date(news.date).getMonth()+1)).slice(-2)}/${('0'+(new Date(news.date).getDate())).slice(-2)}`}</time>
-								</div>
-								<div class="category">
-									<p class={`${
-									news.category === "Portfolio" ? "portfolio" : news.category === "Blog" ? "blog" : 
-									"storybook"
-									}`}>{news.category}</p>
-								</div>
-							</div>
-							<div class="title">
-								<p>{news.title}</p>
-							</div>
-						</li>
-					)}	
-				</ul>	
-			</div>
-		</section>
-	</main>
-</Layout>
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <MetaData
+      url={`${BASE_URL}/`}
+      title="zatty's Blog"
+      description="フロントエンドエンジニアの「zatty」が制作したAstro.jsベースのブログページです。旅と日常とコードの記録を並べています。"
+    />
+    <GoogleTagManeger id={GOOGLE_TAG_MANAGER} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      /* Apply the saved theme before first paint (no flash). */
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('zatty-blog-theme');
+        } catch (e) {}
+        var theme =
+          saved ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-head">
+      <a class="logo" href={`${BASE_URL}/`} aria-label="zatty's Blog トップへ">
+        <Image src={logo} alt="zatty's Blogのロゴ" width={182} height={66} />
+      </a>
+      <div
+        class="range"
+        aria-label={`記事の期間 ${from.y}年${from.m}月から${to.y}年${to.m}月`}
+      >
+        {from.y}.<b>{from.m}</b><span class="arr">⟶</span>{to.y}.<b>{to.m}</b>
+      </div>
+    </header>
+
+    <button
+      class="menu-btn"
+      id="menuBtn"
+      aria-label="メニューを開く"
+      aria-expanded="false"
+    >
+      <span class="bars" aria-hidden="true">
+        <svg viewBox="0 0 30 22" focusable="false">
+          <g class="burger">
+            <line x1="1" y1="3" x2="29" y2="3"></line>
+            <line x1="1" y1="11" x2="29" y2="11"></line>
+            <line x1="1" y1="19" x2="29" y2="19"></line>
+          </g>
+          <g class="cross">
+            <line x1="5" y1="1" x2="25" y2="21"></line>
+            <line x1="25" y1="1" x2="5" y2="21"></line>
+          </g>
+        </svg>
+      </span>
+      <small>MENU</small>
+    </button>
+
+    <div class="menu" id="menu" aria-hidden="true">
+      <div class="menu-inner">
+        <nav>
+          <a href={`${BASE_URL}/article/list/page=1`}
+            >ARTICLE LIST<small>記事リスト</small></a
+          >
+          <a href="#about" data-anchor>ABOUT<small>このブログについて</small></a>
+          <a href="#top" data-anchor>TOP<small>トップへ</small></a>
+        </nav>
+        <div class="menu-tools">
+          <div>
+            <h3>SEARCH — 記事を探す</h3>
+            <form class="menu-search" id="menuSearchForm">
+              <span aria-hidden="true">⌕</span>
+              <input
+                id="menuSearch"
+                type="search"
+                placeholder="キーワードで検索"
+                aria-label="記事を検索"
+              />
+            </form>
+          </div>
+          <div>
+            <h3>CATEGORY — カテゴリー</h3>
+            <div class="chips">
+              {
+                array__allCategory.map((c) => (
+                  <a
+                    class="chip"
+                    href={`${BASE_URL}/article/category/${c.categorySlug}/page=1`}
+                  >
+                    {c.category} {countBy(c.category)}
+                  </a>
+                ))
+              }
+            </div>
+            <p style="margin-top:26px">
+              <button class="theme-btn" id="themeBtn" type="button">
+                ダークモードに切り替える
+              </button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="hero" id="top">
+        <p class="vtext">旅と日常と<em>コード</em>と</p>
+        <p class="hero-kicker">{kicker}</p>
+        <h1 aria-label="Trip, Code and Days">
+          <span class="line"><span class="word">Trip</span></span>
+          <span class="line"><span class="word">Code</span></span>
+          <span class="line"
+            ><span class="word"><span class="amp">&amp;</span>Days</span></span
+          >
+        </h1>
+        <p class="hero-sub">
+          ハワイや香港への旅、フロントエンド開発の記録、そして何気ない日常。{total}本の記事を並べました。スクロールして、一覧を歩いてみてください。
+        </p>
+        <div class="hero-meta">
+          <div><b>{total}</b><span>ARTICLES 記事</span></div>
+          <div><b>{pad(counts.travel)}</b><span>TRAVEL 旅行</span></div>
+          <div><b>{pad(counts.frontend)}</b><span>FRONTEND 開発</span></div>
+          <div>
+            <b>{pad(counts.diaryHobby)}</b><span>DIARY &amp; HOBBY 日記・趣味</span>
+          </div>
+        </div>
+        <svg
+          class="hero-path"
+          viewBox="0 0 1440 220"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M-20,190 C240,150 420,205 640,140 C860,75 1040,150 1240,95 C1330,70 1400,80 1470,60"
+          ></path>
+        </svg>
+      </section>
+
+      <section class="latest" id="latest" aria-label="最新の記事">
+        <div class="latest-head">
+          <h2>LATEST<small>最新の記事</small></h2>
+          <p class="catch-bubble">旅の記録も、コードの試行錯誤も。</p>
+        </div>
+        <div>
+          {
+            latest.map((a, i) => (
+              <section
+                class={`entry${i % 2 === 1 ? ' flip' : ''}`}
+                data-cat={categorySlug(a.category)}
+              >
+                <p class="vdate">
+                  <span class="sr-only">{vdateAria(a.date)}</span>
+                  <span aria-hidden="true">{vdateLabel(a.date)}</span>
+                </p>
+                <div class="entry-head">
+                  <div class="entry-meta">
+                    <span class="entry-num">
+                      <small>#</small>
+                      {pad(i + 1)}
+                      <span class="num-total"> / {total}</span>
+                    </span>
+                    <span class="cat-tag">{a.category}</span>
+                  </div>
+                  <a class="title" href={`${BASE_URL}/article/view/${a.id}`}>
+                    {a.title}
+                  </a>
+                </div>
+                <div class="entry-foot">
+                  <div class="photo-wrap">
+                    <div class="back" />
+                    <a
+                      class="photo"
+                      href={`${BASE_URL}/article/view/${a.id}`}
+                      aria-label={`記事を開く: ${a.title}`}
+                    >
+                      <img
+                        src={a.thumbnail.url}
+                        alt={a.title}
+                        width={a.thumbnail.width}
+                        height={a.thumbnail.height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="curtain" aria-hidden="true" />
+                    </a>
+                    <a
+                      class="arrow"
+                      href={`${BASE_URL}/article/view/${a.id}`}
+                      aria-label={`記事を開く: ${a.title}`}
+                      tabindex="-1"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M3.5 10.6h11.7l-4.7-4.7L12 4.4l7.6 7.6-7.6 7.6-1.5-1.5 4.7-4.7H3.5z"
+                          fill="#fff"
+                        />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              </section>
+            ))
+          }
+        </div>
+      </section>
+
+      <div class="view-all-wrap">
+        <a class="view-all" href={`${BASE_URL}/article/list/page=1`}
+          >記事一覧を見る</a
+        >
+      </div>
+
+      <section class="about" id="about">
+        <h2>ABOUT<small>このブログについて</small></h2>
+        <p class="catch-bubble">書くことで、次の一歩が見えてくる。</p>
+        <div class="about-grid">
+          <div class="about-profile">
+            <img
+              src="https://raw.githubusercontent.com/zatty-5118/portfolio/refs/heads/main/public/images/aboutMe/icon/profile_icon.webp"
+              alt="zattyのプロフィールアイコン"
+              width="112"
+              height="112"
+              loading="lazy"
+              decoding="async"
+            />
+            <p>
+              <b>zatty</b>（東京都出身）。旅行会社で商品企画や営業を経験した後、フロントエンドエンジニアの部署へ。デザインカンプの作成からコーディング、テスト、公開まで一貫して担当し、転職後もWebページ制作に携わっています。JavaScriptやフレームワークを使ったページ作成が得意で、フロントエンドだけでなくデザインにも関われることが強みです。このブログでは、旅と仕事と日常を同じリストに並べて記録しています。
+            </p>
+          </div>
+          <div class="about-stats">
+            <div><b>{total}</b><span>ARTICLES 記事</span></div>
+            <div><b>{pad(counts.categories)}</b><span>CATEGORIES</span></div>
+            <div><b>{from.y}</b><span>SINCE 開始</span></div>
+            <div><b>123</b><span>PHOTOS 記事の写真</span></div>
+          </div>
+        </div>
+        <div class="about-facts">
+          <div>
+            <h3>SKILLS — スキル</h3>
+            <ul>
+              <li>HTML / CSS / Sass(SCSS) / JavaScript</li>
+              <li>React / Astro.js</li>
+              <li>GitHub / VS Code / npm / Node.js / Vite</li>
+              <li>Illustrator / Photoshop / Adobe XD</li>
+            </ul>
+          </div>
+          <div>
+            <h3>LIKES — 好きなこと</h3>
+            <ul>
+              <li>野球観戦（横浜DeNAベイスターズ、ファン歴17年）</li>
+              <li>旅行（好きな旅先はハワイと宮古島）</li>
+              <li>テニス（小学校1年生から）</li>
+              <li>スキー / 模型制作 / ゲーム</li>
+            </ul>
+          </div>
+          <div>
+            <h3>BEACH — 好きなビーチ</h3>
+            <p>
+              カイルアビーチと、宮古島の与那覇前浜ビーチ。旅行記では写真とグルメをたっぷりと、開発記事では実践の記録を残しています。
+            </p>
+          </div>
+        </div>
+        <div class="about-links">
+          <a href={`${BASE_URL}/profile`}>プロフィール →</a>
+          <a
+            href="https://zatty-5118.github.io/portfolio/"
+            target="_blank"
+            rel="noopener">ポートフォリオ →</a
+          >
+          <a
+            href="https://zatty-5118.github.io/storybook/"
+            target="_blank"
+            rel="noopener">Storybook →</a
+          >
+        </div>
+      </section>
+
+      <footer>
+        <div class="foot-word">zatty's Blog</div>
+        <nav class="foot-nav" aria-label="フッターナビゲーション">
+          <a href="#top">TOP トップ</a>
+          <a href={`${BASE_URL}/article/list/page=1`}
+            >ARTICLE LIST 記事リスト</a
+          >
+          <a href="#about">ABOUT このブログについて</a>
+        </nav>
+        <div class="foot-row">
+          <span>TRIP / CODE / DAYS — {from.y}.{from.m} ⟶ {to.y}.{to.m}</span>
+          <a href={`${BASE_URL}/`}>zatty-5118.github.io/blog</a>
+        </div>
+      </footer>
+    </main>
+
+    <script is:inline define:vars={{ BASE_URL }}>
+      (function () {
+        var reduced = window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches;
+
+        /* theme (saved choice wins; the head script applied it already) */
+        var themeBtn = document.getElementById('themeBtn');
+        function syncThemeBtn() {
+          themeBtn.textContent =
+            document.documentElement.getAttribute('data-theme') === 'dark'
+              ? 'ライトモードに切り替える'
+              : 'ダークモードに切り替える';
+        }
+        syncThemeBtn();
+        themeBtn.addEventListener('click', function () {
+          var next =
+            document.documentElement.getAttribute('data-theme') === 'dark'
+              ? 'light'
+              : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('zatty-blog-theme', next);
+          } catch (e) {}
+          syncThemeBtn();
+        });
+
+        /* menu: menuOpen is the single source of truth; the overlay, the
+           × icon and the aria state are all derived from it in setMenu(),
+           so they cannot desync. The 280ms timer lock ignores a second
+           toggle from a double-tap / ghost click in either direction. */
+        var menuBtn = document.getElementById('menuBtn');
+        var menu = document.getElementById('menu');
+        var menuOpen = false;
+        var menuToggleLock = false;
+        function setMenu(open) {
+          menuOpen = !!open;
+          document.body.classList.toggle('menu-open', menuOpen);
+          menuBtn.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+          menuBtn.setAttribute(
+            'aria-label',
+            menuOpen ? 'メニューを閉じる' : 'メニューを開く'
+          );
+          menu.setAttribute('aria-hidden', menuOpen ? 'false' : 'true');
+        }
+        function closeMenu() {
+          setMenu(false);
+        }
+        menuBtn.addEventListener('click', function () {
+          if (menuToggleLock) return;
+          menuToggleLock = true;
+          setTimeout(function () {
+            menuToggleLock = false;
+          }, 280);
+          setMenu(!menuOpen);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeMenu();
+        });
+        menu.querySelectorAll('a[data-anchor]').forEach(function (a) {
+          a.addEventListener('click', function () {
+            closeMenu();
+          });
+        });
+
+        /* menu search goes to the existing search page */
+        document
+          .getElementById('menuSearchForm')
+          .addEventListener('submit', function (e) {
+            e.preventDefault();
+            var q = document.getElementById('menuSearch').value.trim();
+            var params = new URLSearchParams();
+            if (q) params.set('keyword', q);
+            window.location.href =
+              BASE_URL + '/search' + (q ? '?' + params.toString() : '');
+          });
+
+        /* scroll-linked entry progress (--p) + one-time curtain reveal +
+           speech-bubble pop, transplanted from the prototype */
+        function clamp01(v) {
+          return v < 0 ? 0 : v > 1 ? 1 : v;
+        }
+        function updateEntries() {
+          var vh = window.innerHeight || document.documentElement.clientHeight;
+          document.querySelectorAll('.entry').forEach(function (sec) {
+            if (reduced) {
+              sec.style.setProperty('--p', '1');
+              return;
+            }
+            var wrap = sec.querySelector('.photo-wrap');
+            if (!wrap) return;
+            var r = wrap.getBoundingClientRect();
+            if (!r.height) return;
+            var raw = clamp01((vh * 1.02 - r.top) / (vh * 0.58));
+            var p = 1 - Math.pow(1 - raw, 3);
+            sec.style.setProperty('--p', p.toFixed(4));
+          });
+        }
+        var bubbleIo = null;
+        function observeBubbles() {
+          var bubbles = document.querySelectorAll('.catch-bubble:not(.in)');
+          if (!bubbles.length) return;
+          if (reduced || !('IntersectionObserver' in window)) {
+            bubbles.forEach(function (b) {
+              b.classList.add('in');
+            });
+            return;
+          }
+          if (!bubbleIo) {
+            bubbleIo = new IntersectionObserver(
+              function (es) {
+                es.forEach(function (en) {
+                  if (en.isIntersecting || en.boundingClientRect.bottom < 0) {
+                    en.target.classList.add('in');
+                    bubbleIo.unobserve(en.target);
+                  }
+                });
+              },
+              { threshold: 0.35, rootMargin: '0px 0px -6% 0px' }
+            );
+          }
+          bubbles.forEach(function (b) {
+            bubbleIo.observe(b);
+          });
+        }
+        var aboutIo = null;
+        var revealIo = null;
+        function observeReveals() {
+          updateEntries();
+          observeBubbles();
+          var pending = document.querySelectorAll(
+            '.entry:not(.revealed) .photo-wrap'
+          );
+          if (reduced || !('IntersectionObserver' in window)) {
+            pending.forEach(function (w) {
+              var s = w.closest('.entry');
+              if (s) s.classList.add('revealed');
+            });
+          } else {
+            if (!revealIo) {
+              revealIo = new IntersectionObserver(
+                function (es) {
+                  es.forEach(function (en) {
+                    if (en.isIntersecting || en.boundingClientRect.bottom < 0) {
+                      var s = en.target.closest('.entry');
+                      if (s) s.classList.add('revealed');
+                      revealIo.unobserve(en.target);
+                    }
+                  });
+                },
+                { threshold: 0.15, rootMargin: '0px 0px -4% 0px' }
+              );
+            }
+            pending.forEach(function (w) {
+              revealIo.observe(w);
+            });
+          }
+          var about = document.querySelector('.about');
+          if (!about || about.classList.contains('inview')) return;
+          if (reduced || !('IntersectionObserver' in window)) {
+            about.classList.add('inview');
+            return;
+          }
+          if (!aboutIo) {
+            aboutIo = new IntersectionObserver(
+              function (es) {
+                es.forEach(function (en) {
+                  if (en.isIntersecting || en.boundingClientRect.top < 0) {
+                    en.target.classList.add('inview');
+                    aboutIo.unobserve(en.target);
+                  }
+                });
+              },
+              { threshold: 0.18 }
+            );
+          }
+          aboutIo.observe(about);
+        }
+        observeReveals();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () {
+            updateEntries();
+          });
+        }
+        var ticking = false;
+        function onScroll() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            ticking = false;
+            updateEntries();
+          });
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        window.addEventListener('orientationchange', function () {
+          setTimeout(onScroll, 60);
+        });
+      })();
+    </script>
+  </body>
+</html>
