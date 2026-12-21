@@ -1,3 +1,7 @@
+body.articlePage{
+    background-color: #f6f8f2;
+}
+
 article{
     padding-bottom: rem(72);
     
@@ -9,8 +13,12 @@ article{
         }
         
         img{
-            aspect-ratio: 3/2;
+            aspect-ratio: 16/9;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
             max-height: 500px;
+            cursor: zoom-in;
             border-radius: 0;
             margin: 0;
         }
@@ -91,7 +99,7 @@ article{
                 left: 20px;
                 height: 20px;
                 width: 15px;
-                background-color: white;
+                background-color: #f6f8f2;
                 border-right: 2px solid cl(cl-title);
                 content: "";
             }
@@ -132,15 +140,22 @@ article{
 
         img{
             aspect-ratio: 16/9;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
             border-radius: 5px;
             margin: rem(8) 0;
+            cursor: zoom-in;
         }
 
         figure{
             margin: rem(8) 0;
 
             img{
-                aspect-ratio: 16/9;    
+                aspect-ratio: 16/9;
+                width: 100%;
+                height: auto;
+                object-fit: cover;
             }
 
             figcaption{
@@ -166,5 +181,65 @@ article{
                 }
             }
         }
+    }
+}
+
+body.articlePage{
+    #breadcrumbList{
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        &::-webkit-scrollbar{ display: none; }
+        ol{
+            flex-wrap: nowrap;
+            width: max-content;
+            max-width: none;
+            li{ flex: none; white-space: nowrap; }
+        }
+    }
+}
+
+.lightbox{
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12,26,20,.92);
+    &.open{ display: flex; }
+    img{
+        max-width: 94vw;
+        max-height: 88vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+    button{
+        position: absolute;
+        width: 48px;
+        height: 48px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(246,248,242,.14);
+        color: #f6f8f2;
+        font-size: 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .lightbox-close{ top: 16px; right: 16px; }
+    .lightbox-prev{ left: 12px; top: 50%; transform: translateY(-50%); }
+    .lightbox-next{ right: 12px; top: 50%; transform: translateY(-50%); }
+    .lightbox-count{
+        position: absolute;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #f6f8f2;
+        font-size: 13px;
+        letter-spacing: .12em;
     }
 }

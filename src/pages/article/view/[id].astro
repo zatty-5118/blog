@@ -76,7 +76,7 @@ const boolArticlePage = true;
             <section id="mainView">
                 <section class="top">
                     <div class="image">
-                        <Image src={thumbnail} alt={title} width={360} height={240}>
+                        <Image src={thumbnail} alt={title} width={640} height={360}>
                     </div>
                     <div class="title">
                         <h1>{title}</h1>
@@ -94,4 +94,53 @@ const boolArticlePage = true;
             <section id="mainContent" set:html={transformedContent}></section>
         </article>
     </main>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="画像拡大表示">
+        <img id="lightboxImg" src="" alt="">
+        <button type="button" class="lightbox-close" aria-label="閉じる">×</button>
+        <button type="button" class="lightbox-prev" aria-label="前の画像">‹</button>
+        <button type="button" class="lightbox-next" aria-label="次の画像">›</button>
+        <div class="lightbox-count" id="lightboxCount"></div>
+    </div>
+    <script>
+        function initLightbox(){
+            const box = document.getElementById('lightbox');
+            if(!box || box.dataset.ready) return;
+            box.dataset.ready = '1';
+            const img = document.getElementById('lightboxImg');
+            const count = document.getElementById('lightboxCount');
+            const targets = Array.from(document.querySelectorAll('#mainView .image img, #mainContent img'));
+            let index = 0;
+            const show = () => {
+                const t = targets[index];
+                img.src = t.currentSrc || t.src;
+                img.alt = t.alt || '';
+                count.textContent = (index + 1) + ' / ' + targets.length;
+            };
+            const open = (i) => { index = i; show(); box.classList.add('open'); document.body.style.overflow = 'hidden'; };
+            const close = () => { box.classList.remove('open'); document.body.style.overflow = ''; };
+            const step = (d) => { index = (index + d + targets.length) % targets.length; show(); };
+            targets.forEach((t, i) => t.addEventListener('click', () => open(i)));
+            box.querySelector('.lightbox-close').addEventListener('click', close);
+            box.querySelector('.lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+            box.querySelector('.lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+            box.addEventListener('click', (e) => { if(e.target === box) close(); });
+            document.addEventListener('keydown', (e) => {
+                if(!box.classList.contains('open')) return;
+                if(e.key === 'Escape') close();
+                if(e.key === 'ArrowLeft') step(-1);
+                if(e.key === 'ArrowRight') step(1);
+            });
+            let startX = null;
+            box.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+            box.addEventListener('touchend', (e) => {
+                if(startX === null) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                if(Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+                startX = null;
+            }, { passive: true });
+        }
+        document.addEventListener('astro:page-load', initLightbox);
+        initLightbox();
+    </script>
 </Layout>
