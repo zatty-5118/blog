@@ -1,6 +1,5 @@
 ---
 /* Top page ABOUT section (issue #44). */
-import { BASE_URL } from '../../../scripts/modules/baseURL.js';
 import { pad } from '../../../scripts/modules/articleDate.js';
 
 const { total, counts, from } = Astro.props;
@@ -35,7 +34,6 @@ const factLists = [
 ];
 
 const links = [
-  { href: `${BASE_URL}/profile`, label: 'プロフィール →', external: false },
   {
     href: 'https://zatty-5118.github.io/portfolio/',
     label: 'ポートフォリオ →',

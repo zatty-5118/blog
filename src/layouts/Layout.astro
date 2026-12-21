@@ -25,7 +25,7 @@ const {
 } = Astro.props;
 
 const GOOGLE_TAG_MANAGER = import.meta.env.GOOGLE_TAG_MANAGER;
-const classArticlePage = articlePage === true ? 'articlePage' : '';
+const bodyClass = articlePage === true ? 'articlePage' : '';
 ---
 
 <!DOCTYPE html>
@@ -43,7 +43,7 @@ const classArticlePage = articlePage === true ? 'articlePage' : '';
     <ViewTransitions />
     <StructuredData hierarchies={hierarchies} />
   </head>
-  <body class={classArticlePage}>
+  <body class={bodyClass}>
     {renewedChrome ? <SiteHeader nav /> : <Header id={GOOGLE_TAG_MANAGER} />}
     <Breadcrumb lists={lists} />
     <slot />
