@@ -67,11 +67,11 @@ const kicker =
         <script is:inline>
             /* Apply the saved theme before first paint (no flash). */
             (function () {
-                var saved = null;
+                let saved = null;
                 try {
                     saved = localStorage.getItem('zatty-blog-theme');
                 } catch (e) {}
-                var theme =
+                const theme =
                     saved ||
                     (window.matchMedia('(prefers-color-scheme: dark)').matches
                         ? 'dark'

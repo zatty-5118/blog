@@ -9,20 +9,20 @@ export function initArticleList() {
     const { articles: ARTICLES, initialCat, initialPage } =
         JSON.parse(dataEl.textContent);
 
-    var CATS = {
+    const CATS = {
       all: 'すべて',
       travel: '旅行',
       frontend: 'フロントエンド',
       diary: '日記',
       hobby: '趣味',
     };
-    var CAT_EN = {
+    const CAT_EN = {
       travel: 'TRIP',
       frontend: 'FRONTEND',
       diary: 'DIARY',
       hobby: 'HOBBY',
     };
-    var MONTHS = [
+    const MONTHS = [
       'JAN',
       'FEB',
       'MAR',
@@ -36,23 +36,23 @@ export function initArticleList() {
       'NOV',
       'DEC',
     ];
-    var PAGE = 10;
-    var state = { cat: initialCat, q: '', page: initialPage, year: '' };
+    const PAGE = 10;
+    const state = { cat: initialCat, q: '', page: initialPage, year: '' };
     /* Search route compatibility: ?keyword= / ?category= (slug or ja)
        / ?pubYear= (the pre-renewal search form linked with it) */
     try {
-      var params = new URLSearchParams(window.location.search);
-      var kw = params.get('keyword');
+      const params = new URLSearchParams(window.location.search);
+      const kw = params.get('keyword');
       if (kw) {
         state.q = kw;
         state.page = 1;
       }
-      var yearParam = params.get('pubYear');
+      const yearParam = params.get('pubYear');
       if (yearParam && /^\d{4}$/.test(yearParam)) {
         state.year = yearParam;
         state.page = 1;
       }
-      var catParam = params.get('category');
+      const catParam = params.get('category');
       if (catParam) {
         Object.keys(CATS).forEach(function (c) {
           if (c === catParam || CATS[c] === catParam) {
@@ -62,7 +62,7 @@ export function initArticleList() {
         });
       }
     } catch (e) {}
-    var reduced = window.matchMedia(
+    const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
     ARTICLES.sort(function (a, b) {
@@ -88,7 +88,7 @@ export function initArticleList() {
           }).length;
     }
     function filtered() {
-      var q = state.q.trim().toLowerCase();
+      const q = state.q.trim().toLowerCase();
       return ARTICLES.filter(function (a) {
         if (state.cat !== 'all' && a.cat !== state.cat) return false;
         if (state.year && a.date.indexOf(state.year + '.') !== 0)
@@ -102,8 +102,8 @@ export function initArticleList() {
       });
     }
 
-    var grid = document.getElementById('grid');
-    var observer = null;
+    const grid = document.getElementById('grid');
+    let observer = null;
     if ('IntersectionObserver' in window && !reduced) {
       observer = new IntersectionObserver(
         function (entries) {
@@ -118,9 +118,9 @@ export function initArticleList() {
       );
     }
     function cardHTML(a, idx) {
-      var parts = a.date.split('.');
-      var mon = MONTHS[parseInt(parts[1], 10) - 1] || '';
-      var num = '#' + (idx + 1 < 10 ? '0' : '') + (idx + 1);
+      const parts = a.date.split('.');
+      const mon = MONTHS[parseInt(parts[1], 10) - 1] || '';
+      const num = '#' + (idx + 1 < 10 ? '0' : '') + (idx + 1);
       return (
         '<a class="card" data-cat="' +
         a.cat +
@@ -172,19 +172,19 @@ export function initArticleList() {
       );
     }
     function renderPagination(totalPages) {
-      var nav = document.getElementById('pagination');
+      const nav = document.getElementById('pagination');
       nav.hidden = totalPages <= 1;
       if (totalPages <= 1) {
         nav.innerHTML = '';
         return;
       }
-      var html =
+      let html =
         '<button class="page-btn" type="button" data-page="' +
         (state.page - 1) +
         '" aria-label="前のページ"' +
         (state.page === 1 ? ' disabled' : '') +
         '>‹ 前へ</button>';
-      for (var p = 1; p <= totalPages; p++) {
+      for (let p = 1; p <= totalPages; p++) {
         html +=
           '<button class="page-btn page-num" type="button" data-page="' +
           p +
@@ -205,12 +205,12 @@ export function initArticleList() {
       nav.innerHTML = html;
     }
     function render() {
-      var list = filtered();
-      var totalPages = Math.max(1, Math.ceil(list.length / PAGE));
+      const list = filtered();
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE));
       if (state.page > totalPages) state.page = totalPages;
       if (state.page < 1) state.page = 1;
-      var start = (state.page - 1) * PAGE;
-      var visible = list.slice(start, start + PAGE);
+      const start = (state.page - 1) * PAGE;
+      const visible = list.slice(start, start + PAGE);
       if (list.length === 0) {
         grid.innerHTML =
           '<div class="empty"><p>該当する記事がありません</p><small>カテゴリーやキーワードを変えて、もう一度探してみてください。</small><button type="button" id="resetBtn">条件をリセット</button></div>';
@@ -227,7 +227,7 @@ export function initArticleList() {
             return cardHTML(a, ARTICLES.indexOf(a));
           })
           .join('');
-        var cards = grid.querySelectorAll('.card');
+        const cards = grid.querySelectorAll('.card');
         cards.forEach(function (card, i) {
           if (observer) {
             card.style.transitionDelay = (i % 2) * 90 + 'ms';
@@ -237,7 +237,7 @@ export function initArticleList() {
           }
         });
       }
-      var cond = [];
+      const cond = [];
       if (state.cat !== 'all') cond.push(CATS[state.cat]);
       if (state.year) cond.push(state.year + '年');
       if (state.q.trim()) cond.push('「' + state.q.trim() + '」');
@@ -264,7 +264,7 @@ export function initArticleList() {
     function setQuery(q) {
       state.q = q;
       state.page = 1;
-      var input = document.getElementById('searchInput');
+      const input = document.getElementById('searchInput');
       if (input.value !== q) input.value = q;
       document
         .getElementById('searchField')
@@ -272,10 +272,10 @@ export function initArticleList() {
       render();
     }
 
-    var catList = document.getElementById('catList');
-    var menuChips = document.getElementById('menuChips');
+    const catList = document.getElementById('catList');
+    const menuChips = document.getElementById('menuChips');
     Object.keys(CATS).forEach(function (c) {
-      var b = document.createElement('button');
+      const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cat-chip';
       b.setAttribute('data-cat', c);
@@ -291,7 +291,7 @@ export function initArticleList() {
         setCat(c);
       });
       catList.appendChild(b);
-      var m = document.createElement('button');
+      const m = document.createElement('button');
       m.type = 'button';
       m.className = 'chip';
       m.setAttribute('data-cat-chip', c);
@@ -321,21 +321,21 @@ export function initArticleList() {
     document
       .getElementById('pagination')
       .addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-page]');
+        const btn = e.target.closest('[data-page]');
         if (!btn || btn.disabled) return;
-        var target = parseInt(btn.getAttribute('data-page'), 10);
+        const target = parseInt(btn.getAttribute('data-page'), 10);
         if (!target || target === state.page) return;
         state.page = target;
         render();
-        var listEl = document.getElementById('articleList');
-        var prevScrollBehavior = document.documentElement.style.scrollBehavior;
+        const listEl = document.getElementById('articleList');
+        const prevScrollBehavior = document.documentElement.style.scrollBehavior;
         document.documentElement.style.scrollBehavior = 'auto';
         listEl.scrollIntoView({ behavior: 'auto', block: 'start' });
         document.documentElement.style.scrollBehavior = prevScrollBehavior;
       });
 
     if (state.q) {
-      var input = document.getElementById('searchInput');
+      const input = document.getElementById('searchInput');
       input.value = state.q;
       document.getElementById('searchField').classList.add('has-q');
     }

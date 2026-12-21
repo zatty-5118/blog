@@ -1,12 +1,12 @@
 /* Top page behavior (issue #44): theme toggle and scroll-linked
    entry reveal. MENU behavior lives in siteMenu.js. */
 export function initTopPage() {
-    var reduced = window.matchMedia(
+    const reduced = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
     ).matches;
 
     /* theme (saved choice wins; the head script applied it already) */
-    var themeBtn = document.getElementById('themeBtn');
+    const themeBtn = document.getElementById('themeBtn');
     function syncThemeBtn() {
       themeBtn.textContent =
         document.documentElement.getAttribute('data-theme') === 'dark'
@@ -15,7 +15,7 @@ export function initTopPage() {
     }
     syncThemeBtn();
     themeBtn.addEventListener('click', function () {
-      var next =
+      const next =
         document.documentElement.getAttribute('data-theme') === 'dark'
           ? 'light'
           : 'dark';
@@ -32,24 +32,24 @@ export function initTopPage() {
       return v < 0 ? 0 : v > 1 ? 1 : v;
     }
     function updateEntries() {
-      var vh = window.innerHeight || document.documentElement.clientHeight;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
       document.querySelectorAll('.entry').forEach(function (sec) {
         if (reduced) {
           sec.style.setProperty('--p', '1');
           return;
         }
-        var wrap = sec.querySelector('.photo-wrap');
+        const wrap = sec.querySelector('.photo-wrap');
         if (!wrap) return;
-        var r = wrap.getBoundingClientRect();
+        const r = wrap.getBoundingClientRect();
         if (!r.height) return;
-        var raw = clamp01((vh * 1.02 - r.top) / (vh * 0.58));
-        var p = 1 - Math.pow(1 - raw, 3);
+        const raw = clamp01((vh * 1.02 - r.top) / (vh * 0.58));
+        const p = 1 - Math.pow(1 - raw, 3);
         sec.style.setProperty('--p', p.toFixed(4));
       });
     }
-    var bubbleIo = null;
+    let bubbleIo = null;
     function observeBubbles() {
-      var bubbles = document.querySelectorAll('.catch-bubble:not(.in)');
+      const bubbles = document.querySelectorAll('.catch-bubble:not(.in)');
       if (!bubbles.length) return;
       if (reduced || !('IntersectionObserver' in window)) {
         bubbles.forEach(function (b) {
@@ -74,17 +74,17 @@ export function initTopPage() {
         bubbleIo.observe(b);
       });
     }
-    var aboutIo = null;
-    var revealIo = null;
+    let aboutIo = null;
+    let revealIo = null;
     function observeReveals() {
       updateEntries();
       observeBubbles();
-      var pending = document.querySelectorAll(
+      const pending = document.querySelectorAll(
         '.entry:not(.revealed) .photo-wrap'
       );
       if (reduced || !('IntersectionObserver' in window)) {
         pending.forEach(function (w) {
-          var s = w.closest('.entry');
+          const s = w.closest('.entry');
           if (s) s.classList.add('revealed');
         });
       } else {
@@ -93,7 +93,7 @@ export function initTopPage() {
             function (es) {
               es.forEach(function (en) {
                 if (en.isIntersecting || en.boundingClientRect.bottom < 0) {
-                  var s = en.target.closest('.entry');
+                  const s = en.target.closest('.entry');
                   if (s) s.classList.add('revealed');
                   revealIo.unobserve(en.target);
                 }
@@ -106,7 +106,7 @@ export function initTopPage() {
           revealIo.observe(w);
         });
       }
-      var about = document.querySelector('.about');
+      const about = document.querySelector('.about');
       if (!about || about.classList.contains('inview')) return;
       if (reduced || !('IntersectionObserver' in window)) {
         about.classList.add('inview');
@@ -133,7 +133,7 @@ export function initTopPage() {
         updateEntries();
       });
     }
-    var ticking = false;
+    let ticking = false;
     function onScroll() {
       if (ticking) return;
       ticking = true;
